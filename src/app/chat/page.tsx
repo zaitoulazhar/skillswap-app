@@ -29,10 +29,14 @@ function ChatBoardContent() {
 
   const [messages, setMessages] = useState<SwapMessage[]>([]);
   const [draft, setDraft] = useState("");
-  const [senderName, setSenderName] = useState("You");
+  const [senderName, setSenderName] = useState("");
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+useEffect(() => {
+  const savedName = window.localStorage.getItem("skillswap_sender_name") || "";
+  if (savedName) setSenderName(savedName);
+}, []);
 
   useEffect(() => {
     if (!supabase) {
@@ -85,6 +89,11 @@ function ChatBoardContent() {
   const sendMessage = async (text: string) => {
     const clean = text.trim();
     if (!clean || sending) return;
+const name = senderName.trim();
+if (!name) {
+  setStatusMsg("Pehle apna naam likho.");
+  return;
+}
 
     if (!supabase) {
       setStatusMsg("Supabase connected nahi hai.");
@@ -126,7 +135,7 @@ function ChatBoardContent() {
             </span>
           </div>
           <p className="text-xs text-[var(--text-muted)]">
-            Shared demo room (auth + per-swap RLS next phase mein). Roman Urdu / English voice input supported.
+          Roman Urdu / English voice input supported.
           </p>
         </div>
 
@@ -140,9 +149,15 @@ function ChatBoardContent() {
             </Link>
           )}
           <input
-            value={senderName}
-            onChange={(e) => setSenderName(e.target.value)}
-            placeholder="Tumhara naam"
+  type="text"
+  value={senderName}
+  placeholder="Apna naam likho..."
+  onChange={(e) => {
+    const val = e.target.value;
+    setSenderName(val);
+    window.localStorage.setItem("skillswap_sender_name", val);
+  }}
+
             className="w-36 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)]"
           />
         </div>
