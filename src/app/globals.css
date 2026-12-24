@@ -1,0 +1,309 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg-main: #070d0a;
+  --bg-sidebar: #0b1611;
+  --bg-card: #102019;
+  --bg-elevated: #152b21;
+  --border-subtle: #1d3b2d;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent: #15803d;
+  --accent-hover: #166534;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg-main: #f3f7f4;
+  --bg-sidebar: #e7efe9;
+  --bg-card: #ffffff;
+  --bg-elevated: #eef5f0;
+  --border-subtle: #c6d8cd;
+  --text-main: #0f2419;
+  --text-muted: #4b6758;
+  --accent: #15803d;
+  --accent-hover: #166534;
+  color-scheme: light;
+}
+
+html,
+body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  min-height: 100%;
+}
+
+/* Sidebar ko bhi hamesha active theme ke mutabiq rakho */
+aside,
+[data-sidebar="true"] {
+  background-color: var(--bg-sidebar) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+/* Inputs & selects dono modes mein clean */
+input,
+textarea,
+select {
+  background-color: var(--bg-elevated) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted) !important;
+}
+
+/* Bache hue blue/navy classes ko forest green mein lock karo */
+[class*="bg-blue-"],
+[class*="hover:bg-blue-"]:hover {
+  background-color: var(--accent) !important;
+  border-color: #22c55e !important;
+  color: #ffffff !important;
+}
+
+[class*="text-blue-"] {
+  color: #22c55e !important;
+}
+
+[class*="border-blue-"] {
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] [class*="bg-[#070d19]"],
+[data-theme="dark"] [class*="bg-[#0b1426]"],
+[data-theme="dark"] [class*="bg-slate-950"],
+[data-theme="dark"] [class*="bg-gray-950"] {
+  background-color: var(--bg-main) !important;
+}
+main,
+main > div,
+main section,
+main header {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+}
+
+main input[type="text"],
+main input[type="search"],
+main textarea,
+main select {
+  background-color: var(--bg-elevated) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+main input::placeholder,
+main textarea::placeholder {
+  color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] main [class*="bg-[#0"],
+[data-theme="dark"] main [class*="bg-slate-"],
+[data-theme="dark"] main [class*="bg-gray-"] {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme="light"] main,
+[data-theme="light"] main [class*="bg-[#0"],
+[data-theme="light"] main [class*="bg-slate-"],
+[data-theme="light"] main [class*="bg-gray-"] {
+  background-color: var(--bg-card) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+main button[class*="bg-[var(--accent)]"],
+main [class*="bg-green-"],
+main [class*="bg-emerald-"] {
+  color: #ffffff !important;
+}
+/* Light mode mein cards, names, bio, aur bottom notes ka text clearly black/dark forest green */
+[data-theme="light"] main,
+[data-theme="light"] main section,
+[data-theme="light"] main article,
+[data-theme="light"] main [class*="rounded"] {
+  color: #0f2419;
+}
+
+[data-theme="light"] main h1,
+[data-theme="light"] main h2,
+[data-theme="light"] main h3,
+[data-theme="light"] main h4,
+[data-theme="light"] main p,
+[data-theme="light"] main span,
+[data-theme="light"] main div {
+  color: inherit;
+}
+
+/* Bio aur neeche wali note strips ko crisp black karo */
+[data-theme="light"] main p,
+[data-theme="light"] main [class*="bg-zinc-"],
+[data-theme="light"] main [class*="bg-neutral-"],
+[data-theme="light"] main [class*="bg-slate-"],
+[data-theme="light"] main [class*="bg-gray-"] {
+  color: #0b1912 !important;
+}
+
+/* Light mode mein neeche wali note box ka background bhi halka rakho taake black text chamkay */
+[data-theme="light"] main [class*="bg-zinc-9"],
+[data-theme="light"] main [class*="bg-neutral-9"],
+[data-theme="light"] main [class*="bg-slate-9"],
+[data-theme="light"] main [class*="bg-gray-9"],
+[data-theme="light"] main [class*="bg-[#0"],
+[data-theme="light"] main [class*="bg-[#1"] {
+  background-color: #e6efe9 !important;
+  color: #0b1912 !important;
+  border-color: #b8cfc1 !important;
+}
+
+/* Green buttons aur badges ka text hamesha white */
+[data-theme="light"] main button[class*="bg-[var(--accent)]"],
+[data-theme="light"] main [class*="bg-green-"],
+[data-theme="light"] main [class*="bg-emerald-"],
+[data-theme="light"] main [class*="bg-[#15803d"] {
+  color: #ffffff !important;
+}
+
+/* Dark mode mein bio aur card text clean light */
+[data-theme="dark"] main p,
+[data-theme="dark"] main h1,
+[data-theme="dark"] main h2,
+[data-theme="dark"] main h3 {
+  color: var(--text-main);
+}
+/* Light mode: AI Matchmaker Insights banner + chips clean light forest green */
+[data-theme="light"] main [class*="bg-[#0"],
+[data-theme="light"] main [class*="bg-[#1"],
+[data-theme="light"] main [class*="from-[#0"],
+[data-theme="light"] main [class*="to-[#0"],
+[data-theme="light"] main [class*="bg-slate-9"],
+[data-theme="light"] main [class*="bg-zinc-9"],
+[data-theme="light"] main [class*="bg-neutral-9"],
+[data-theme="light"] main [class*="bg-gray-9"] {
+  background-color: #e6efe9 !important;
+  background-image: none !important;
+  color: #0b1912 !important;
+  border-color: #b8cfc1 !important;
+}
+
+/* Light mode: clean white cards + soft forest green borders/accents */
+[data-theme="light"] main {
+  background-color: var(--bg-main) !important;
+  color: #0f2419 !important;
+}
+
+[data-theme="light"] main [class*="rounded-xl"],
+[data-theme="light"] main [class*="rounded-2xl"] {
+  background-color: #ffffff;
+  color: #0f2419;
+  border-color: #c6d8cd;
+}
+
+[data-theme="light"] [class*="bg-[#070d"],
+[data-theme="light"] [class*="bg-[#0b16"],
+[data-theme="light"] [class*="bg-[#1020"],
+[data-theme="light"] [class*="bg-[#152b"],
+[data-theme="light"] [class*="bg-zinc-9"],
+[data-theme="light"] [class*="bg-slate-9"],
+[data-theme="light"] [class*="bg-gray-9"] {
+  background-color: #ffffff !important;
+  color: #0f2419 !important;
+  border-color: #c6d8cd !important;
+}
+
+[data-theme="light"] main [class*="rounded-md"][class*="px-2"],
+[data-theme="light"] main [class*="rounded-full"][class*="px-"] {
+  background-color: #eef5f0 !important;
+  color: #163022 !important;
+  border-color: #c6d8cd !important;
+}
+
+[data-theme="light"] main button[class*="bg-[var(--accent)]"],
+[data-theme="light"] main [class*="bg-[#15803d"],
+[data-theme="light"] main [class*="bg-green-6"],
+[data-theme="light"] main [class*="bg-green-7"] {
+  background-color: #15803d !important;
+  color: #ffffff !important;
+  border-color: #15803d !important;
+}
+
+[data-theme="light"] [class*="bg-[#152b21"] {
+  background-color: #e6efe9 !important;
+  color: #0f2419 !important;
+}
+/* Light mode: Cancel buttons ka text crisp white karo */
+[data-theme="light"] main button[class*="bg-zinc-"],
+[data-theme="light"] main button[class*="bg-neutral-"],
+[data-theme="light"] main button[class*="bg-slate-"],
+[data-theme="light"] main button[class*="bg-gray-"],
+[data-theme="light"] main button[class*="bg-[#1"],
+[data-theme="light"] main button[class*="bg-[#0"] {
+  color: #ffffff !important;
+}
+@layer utilities {
+  html[data-theme="light"] main button:not([data-active="true"]):not([aria-pressed="true"]):not([class*="bg-[#15803d"]):not([class*="bg-green-"]):not([class*="bg-emerald-"]) {
+    background-color: #eef5f0 !important;
+    color: #0b1912 !important;
+    border-color: #b8cfc1 !important;
+  }
+
+  html[data-theme="light"] main button[data-active="true"],
+  html[data-theme="light"] main button[aria-pressed="true"],
+  html[data-theme="light"] main button[class*="bg-[#15803d"],
+  html[data-theme="light"] main button[class*="bg-green-6"],
+  html[data-theme="light"] main button[class*="bg-green-7"],
+  html[data-theme="light"] main button[class*="bg-emerald-6"],
+  html[data-theme="light"] main button[class*="bg-emerald-7"] {
+    background-color: #15803d !important;
+    color: #ffffff !important;
+    border-color: #15803d !important;
+  }
+
+  html[data-theme="light"] main label {
+    color: #0b1912 !important;
+  }
+}
+
+
+/* Light mode: inactive pill/tab buttons clean soft green border + dark text */
+[data-theme="light"] main button[class*="rounded-full"],
+[data-theme="light"] main button[class*="rounded-lg"],
+[data-theme="light"] main button[class*="rounded-md"] {
+  border-color: #b8cfc1;
+}
+@layer utilities {
+  /* AI Matchmaker Insights banner: dono modes mein pure Forest Green, zero navy mix */
+  html[data-theme="dark"] main [class*="bg-gradient"],
+  html[data-theme="dark"] main [class*="from-"],
+  html[data-theme="dark"] main [class*="via-"],
+  html[data-theme="dark"] main [class*="to-"] {
+    background-image: linear-gradient(135deg, #0b1611 0%, #102019 55%, #152b21 100%) !important;
+    border-color: #1d3b2d !important;
+  }
+
+  html[data-theme="light"] main [class*="bg-gradient"],
+  html[data-theme="light"] main [class*="from-"],
+  html[data-theme="light"] main [class*="via-"],
+  html[data-theme="light"] main [class*="to-"] {
+    background-image: linear-gradient(135deg, #e7efe9 0%, #f3f7f4 60%, #ffffff 100%) !important;
+    border-color: #c6d8cd !important;
+  }
+
+  /* Insights banner ke andar ke tags/chips ko bhi clean forest green rakho */
+  html[data-theme="dark"] main [class*="bg-gradient"] span,
+  html[data-theme="dark"] main [class*="from-"] span {
+    background-color: #152b21 !important;
+    border-color: #1d3b2d !important;
+  }
+
+  html[data-theme="light"] main [class*="bg-gradient"] span,
+  html[data-theme="light"] main [class*="from-"] span {
+    background-color: #eef5f0 !important;
+    color: #0f2419 !important;
+    border-color: #c6d8cd !important;
+  }
+}
