@@ -19,6 +19,8 @@ const supabase =
   supabaseUrl && supabaseAnonKey
     ? createClient(supabaseUrl, supabaseAnonKey)
     : null;
+const cleanSwapText = (text: string) =>
+  text.replace(/^\[swap-[^\]]+\]\s*/i, ""); 
 
 function ChatBoardContent() {
   const searchParams = useSearchParams();
@@ -171,7 +173,8 @@ function ChatBoardContent() {
                 </span>
               </div>
               <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-main)]">
-                {msg.content}
+                {cleanSwapText(msg.content)}
+
               </p>
             </div>
           ))
