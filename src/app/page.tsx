@@ -1,459 +1,498 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { createClient } from "@supabase/supabase-js";
-
-type Category = "All" | "Design & UI" | "Development" | "Video & Editing" | "Content & Writing";
+import { useMemo, useState } from "react";
 
 type StudentMatch = {
   id: string;
   name: string;
-  status: string;
-  match: number;
-  headline: string;
-  category: Exclude<Category, "All">;
-  skills: string[];
-  note: string;
+  initials: string;
+  university: string;
+  role: string;
+  category: "Web & App Dev" | "UI/UX Design" | "AI & Data" | "Content & Video";
+  offers: string;
+  wants: string;
+  matchScore: number;
+  rating: string;
+  swapsCompleted: number;
+  online: boolean;
+  aiReason: string;
+  portfolioPreview: string;
 };
 
-type MiniMsg = {
-  id: string;
-  sender: "them" | "you";
-  text: string;
-  time: string;
-};
-
-const STUDENTS: StudentMatch[] = [
+const initialMatches: StudentMatch[] = [
   {
-    id: "ali",
-    name: "Ali Raza",
-    status: "Active now",
-    match: 93,
-    headline: "Minimalist logos aur social media posts 24 hours mein.",
-    category: "Design & UI",
-    skills: ["Graphic Design", "Logo Design", "Canva", "Posters"],
-    note: "Social media posts aur creative graphic design ke liye behtareen match hai.",
+    id: "1",
+    name: "Ayesha Tariq",
+    initials: "AT",
+    university: "NUST • CS '26",
+    role: "Lead Product & UI/UX Designer",
+    category: "UI/UX Design",
+    offers: "Figma Design Systems & Interactive Prototypes",
+    wants: "Next.js & TypeScript Frontend Architecture",
+    matchScore: 98,
+    rating: "4.9",
+    swapsCompleted: 14,
+    online: true,
+    aiReason: "Exact mutual stack symmetry • Both active on weekends",
+    portfolioPreview: "3 SaaS Dashboards • 12k Dribbble views",
   },
   {
-    id: "sara",
+    id: "2",
+    name: "Hamza Siddiqui",
+    initials: "HS",
+    university: "FAST-NUCES • AI '25",
+    role: "Applied AI & LLM Engineer",
+    category: "AI & Data",
+    offers: "RAG Pipelines, Fine-Tuning & FastAPI",
+    wants: "Investor Pitch Deck & Brand Identity",
+    matchScore: 95,
+    rating: "5.0",
+    swapsCompleted: 21,
+    online: true,
+    aiReason: "Top 1% verified builder • Instant synergy with your profile",
+    portfolioPreview: "2 Hackathon Wins • 4 Open-Source AI Agents",
+  },
+  {
+    id: "3",
+    name: "Bilal Mahmood",
+    initials: "BM",
+    university: "LUMS • SDSB '26",
+    role: "Full-Stack TypeScript Developer",
+    category: "Web & App Dev",
+    offers: "React, Node.js, Stripe & Supabase",
+    wants: "Product Launch Video & Motion Graphics",
+    matchScore: 92,
+    rating: "4.8",
+    swapsCompleted: 9,
+    online: false,
+    aiReason: "Complementary sprint schedule • Fast 2h response time",
+    portfolioPreview: "Shipped 4 MVPs • YC Startup School Alum",
+  },
+  {
+    id: "4",
     name: "Sara Khan",
-    status: "Online",
-    match: 94,
-    headline: "Python scripts, data cleaning aur bug fixing expert.",
-    category: "Development",
-    skills: ["Python", "Data Science", "Automations", "API Integration"],
-    note: "Fast scripts aur clean backend logic ke liye solid option.",
-  },
-  {
-    id: "usman",
-    name: "Usman Tariq",
-    status: "Online",
-    match: 89,
-    headline: "YouTube aur Instagram reels editing fast delivery.",
-    category: "Video & Editing",
-    skills: ["Video Editing", "Reels", "Premiere Pro", "CapCut"],
-    note: "Short-form retention edits aur hooks mein mahir.",
-  },
-  {
-    id: "ayesha",
-    name: "Ayesha Siddiqui",
-    status: "5m ago",
-    match: 86,
-    headline: "Blogs, captions aur assignment reports likhti hoon.",
-    category: "Content & Writing",
-    skills: ["Content Writing", "Copywriting", "SEO", "Research"],
-    note: "Clear structure aur Roman Urdu / English drafts ke liye best.",
+    initials: "SK",
+    university: "IBA Karachi • Media '25",
+    role: "Motion & Brand Storyteller",
+    category: "Content & Video",
+    offers: "After Effects, 3D Trailers & Viral Reels",
+    wants: "Custom Portfolio Website in Next.js",
+    matchScore: 90,
+    rating: "4.9",
+    swapsCompleted: 17,
+    online: true,
+    aiReason: "High mutual demand • Verified university credentials",
+    portfolioPreview: "1.4M+ Organic Views • 17 Completed Swaps",
   },
 ];
 
-const SAVED_KEY = "skillswap_saved_students_v1";
-const SWAPS_KEY = "skillswap_swaps_v1";
+const categories = [
+  "All Matches",
+  "Web & App Dev",
+  "UI/UX Design",
+  "AI & Data",
+  "Content & Video",
+] as const;
 
-function getSupabaseClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key);
-}
-
-export default function ExplorePage() {
+export default function ExploreMatchesPage() {
+  const [matches, setMatches] = useState<StudentMatch[]>(initialMatches);
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState<Category>("All");
-  const [sentIds, setSentIds] = useState<string[]>(["ali"]);
+  const [selectedCategory, setSelectedCategory] =
+    useState<(typeof categories)[number]>("All Matches");
+  const [requestedIds, setRequestedIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [activeStudent, setActiveStudent] = useState<StudentMatch>(STUDENTS[0]);
-  const [draft, setDraft] = useState("");
-  const [toast, setToast] = useState("");
-  const [chatsByStudent, setChatsByStudent] = useState<Record<string, MiniMsg[]>>({
-    ali: [
-      { id: "1", sender: "them", text: "Aap kis type ki post design karwana chahte hain?", time: "10:42 AM" },
-      { id: "2", sender: "you", text: "Mujhe Instagram carousel post chahiye.", time: "10:43 AM" },
-    ],
-    sara: [{ id: "3", sender: "them", text: "Kaunsi Python script ya API fix karni hai?", time: "11:05 AM" }],
-    usman: [{ id: "4", sender: "them", text: "Raw clips bhej do, hook cut ready kar dunga.", time: "12:10 PM" }],
-    ayesha: [{ id: "5", sender: "them", text: "Topic aur word count bata dein.", time: "01:15 PM" }],
-  });
+  const [modalOpen, setModalOpen] = useState(false);
+  const [aiScanning, setAiScanning] = useState(false);
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(SAVED_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Array<{ id: string }>;
-        setSavedIds(parsed.map((x) => x.id));
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
+  const [offerSkill, setOfferSkill] = useState("");
+  const [wantSkill, setWantSkill] = useState("");
+  const [offerCategory, setOfferCategory] =
+    useState<StudentMatch["category"]>("Web & App Dev");
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return STUDENTS.filter((s) => {
-      const catOk = category === "All" || s.category === category;
-      const qOk =
+  const filteredMatches = useMemo(() => {
+    return matches.filter((m) => {
+      const matchesCat =
+        selectedCategory === "All Matches" || m.category === selectedCategory;
+      const q = search.trim().toLowerCase();
+      const matchesQuery =
         !q ||
-        s.name.toLowerCase().includes(q) ||
-        s.headline.toLowerCase().includes(q) ||
-        s.skills.some((k) => k.toLowerCase().includes(q));
-      return catOk && qOk;
+        m.name.toLowerCase().includes(q) ||
+        m.offers.toLowerCase().includes(q) ||
+        m.wants.toLowerCase().includes(q) ||
+        m.university.toLowerCase().includes(q);
+      return matchesCat && matchesQuery;
     });
-  }, [search, category]);
+  }, [matches, search, selectedCategory]);
 
-  async function handleRequestSwap(student: StudentMatch) {
-    setActiveStudent(student);
-    if (!sentIds.includes(student.id)) {
-      setSentIds((prev) => [...prev, student.id]);
-    }
-    setToast(`${student.name} ko swap request bhej di gayi.`);
+  const toggleRequest = (id: string) => {
+    setRequestedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
-    const newSwap = {
-      id: `swap-${Date.now()}`,
-      student_name: student.name,
-      offered_skill: "Next.js & AI Help",
-      requested_skill: student.skills[0] || "Skill Swap",
-      direction: "outgoing",
-      status: "pending",
-      note: search || "Explore page se bheji gayi request.",
-      created_at: "Just now",
+  const toggleSave = (id: string) => {
+    setSavedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const triggerAiRescan = () => {
+    setAiScanning(true);
+    setTimeout(() => {
+      setMatches((prev) => [...prev].sort((a, b) => b.matchScore - a.matchScore));
+      setAiScanning(false);
+    }, 650);
+  };
+
+  const handleCreateOffer = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!offerSkill.trim() || !wantSkill.trim()) return;
+
+    const newEntry: StudentMatch = {
+      id: Date.now().toString(),
+      name: "Zain Ahmed (You)",
+      initials: "ZA",
+      university: "Verified Builder • Pro",
+      role: "Live Swap Broadcast",
+      category: offerCategory,
+      offers: offerSkill.trim(),
+      wants: wantSkill.trim(),
+      matchScore: 99,
+      rating: "4.9",
+      swapsCompleted: 12,
+      online: true,
+      aiReason: "Just launched • Broadcasted to 48 high-compatibility peers",
+      portfolioPreview: "Verified GitHub & Live Case Studies",
     };
 
-    try {
-      const existing = JSON.parse(localStorage.getItem(SWAPS_KEY) || "[]");
-      localStorage.setItem(SWAPS_KEY, JSON.stringify([newSwap, ...existing]));
-    } catch {
-      // ignore
-    }
-
-    const supabase = getSupabaseClient();
-    if (supabase) {
-      await supabase.from("swap_requests").insert(newSwap);
-    }
-  }
-
-  async function handleToggleSave(student: StudentMatch) {
-    let nextIds: string[];
-    let currentList: Array<{ id: string; name: string; headline: string; skills: string[]; match_score: number }> = [];
-    try {
-      currentList = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
-    } catch {
-      currentList = [];
-    }
-
-    if (savedIds.includes(student.id)) {
-      nextIds = savedIds.filter((id) => id !== student.id);
-      currentList = currentList.filter((item) => item.id !== student.id);
-      setToast(`${student.name} Saved Students se hata diya gaya.`);
-    } else {
-      nextIds = [...savedIds, student.id];
-      currentList = [
-        {
-          id: student.id,
-          name: student.name,
-          headline: student.headline,
-          skills: student.skills,
-          match_score: student.match,
-        },
-        ...currentList.filter((item) => item.id !== student.id),
-      ];
-      setToast(`${student.name} Saved Students mein save ho gaya.`);
-    }
-
-    setSavedIds(nextIds);
-    try {
-      localStorage.setItem(SAVED_KEY, JSON.stringify(currentList));
-    } catch {
-      // ignore
-    }
-  }
-
-  function sendMiniMessage(textValue?: string) {
-    const clean = (textValue ?? draft).trim();
-    if (!clean) return;
-    const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    setChatsByStudent((prev) => ({
-      ...prev,
-      [activeStudent.id]: [
-        ...(prev[activeStudent.id] || []),
-        { id: `${Date.now()}`, sender: "you", text: clean, time: now },
-      ],
-    }));
-    if (!textValue) setDraft("");
-  }
-
-  const activeMsgs = chatsByStudent[activeStudent.id] || [];
+    setMatches((prev) => [newEntry, ...prev]);
+    setOfferSkill("");
+    setWantSkill("");
+    setModalOpen(false);
+  };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col">
-      {/* Center + Right Workspace */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar */}
-        <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 flex-1 min-w-[260px] max-w-2xl">
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search skills, tools, or freelance services..."
-              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)]"
-            />
+    <div className="space-y-8">
+      {/* Shark Tank Pitch Hero */}
+      <section className="relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-gradient-to-br from-[#121626] via-[#0c0f1a] to-[#080a11] p-6 shadow-[0_28px_70px_-15px_rgba(0,0,0,0.85)] md:p-9">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#7c5cff]/25 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-28 left-1/4 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl"
+        />
+
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl space-y-3.5">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#7c5cff]/35 bg-[#7c5cff]/10 px-3.5 py-1 text-xs font-semibold text-[#c4b5fd]">
+              <span>✦ Neural Skill-Barter Protocol</span>
+              <span className="text-white/25">•</span>
+              <span className="text-emerald-400">4 Verified Builders Online</span>
+            </div>
+
+            <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl md:leading-[1.15]">
+              Don&apos;t Pay for Talent.{" "}
+              <span className="bg-gradient-to-r from-[#c4b5fd] via-[#7c5cff] to-[#38bdf8] bg-clip-text text-transparent">
+                Swap Skills with AI.
+              </span>
+            </h1>
+
+            <p className="text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+              Our neural matchmaker pairs verified university developers, designers, and AI engineers to co-build real startups—with zero cash and verified proof-of-work.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
-              onClick={() => setToast("AI Matchmaker ne best swappers highlight kar diye.")}
-              className="shrink-0 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-sm font-semibold text-white hover:opacity-90 transition"
+              onClick={triggerAiRescan}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/80 px-4 py-3.5 text-xs font-semibold text-[var(--text-main)] transition hover:border-[#7c5cff]/50 sm:text-sm"
             >
-              AI Match
+              <span className={aiScanning ? "animate-spin" : ""}>⟳</span>
+              <span>{aiScanning ? "Matching..." : "Run AI Match"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setModalOpen(true)}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#7c5cff] to-[#5b3df5] px-5 py-3.5 text-xs font-semibold text-white shadow-[0_12px_32px_-6px_rgba(124,92,255,0.8)] transition hover:brightness-110 active:scale-[0.98] sm:text-sm"
+            >
+              <span className="text-base leading-none">+</span>
+              <span>New Swap Offer</span>
             </button>
           </div>
+        </div>
 
-          <div className="flex items-center gap-2">
-            <Link
-              href="/portfolio"
-              className="rounded-lg bg-[var(--accent)] px-3.5 py-2 text-sm font-medium text-white hover:opacity-90 transition"
-            >
-              + New Swap Offer
-            </Link>
+        {/* Live Telemetry Metrics */}
+        <div className="relative mt-7 grid grid-cols-2 gap-3 border-t border-white/10 pt-6 sm:grid-cols-4">
+          <div className="rounded-2xl border border-white/5 bg-white/[0.025] p-3.5">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+              Match Accuracy
+            </p>
+            <p className="mt-1 text-xl font-extrabold text-white">98.4%</p>
           </div>
-        </header>
+          <div className="rounded-2xl border border-white/5 bg-white/[0.025] p-3.5">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+              Verified Students
+            </p>
+            <p className="mt-1 text-xl font-extrabold text-emerald-400">1,280+</p>
+          </div>
+          <div className="rounded-2xl border border-white/5 bg-white/[0.025] p-3.5">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+              Avg. Delivery
+            </p>
+            <p className="mt-1 text-xl font-extrabold text-white">48 Hrs</p>
+          </div>
+          <div className="rounded-2xl border border-white/5 bg-white/[0.025] p-3.5">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+              Cash Required
+            </p>
+            <p className="mt-1 text-xl font-extrabold text-[#a78bfa]">$0.00</p>
+          </div>
+        </div>
+      </section>
 
-        <div className="flex-1 grid grid-cols-1 xl:grid-cols-[1fr_360px] min-h-0">
-          {/* Center Column */}
-          <main className="p-5 space-y-5 overflow-y-auto">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm">
-                <span className="font-semibold text-[var(--text-main)]">Explore / AI Match Maker</span>
-                <span className="rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/15 px-2.5 py-0.5 text-xs font-medium text-[var(--accent)]">
-                  {filtered.length} Active Swappers Online
-                </span>
-              </div>
-              {toast && <span className="text-xs font-medium text-[var(--accent)]">{toast}</span>}
-            </div>
+      {/* Search & Category Filter Pills */}
+      <section className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="relative flex-1">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search skills (Figma, Next.js, RAG, After Effects) or university..."
+            className="w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3 pl-10 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-[#7c5cff] focus:outline-none focus:ring-2 focus:ring-[#7c5cff]/25"
+          />
+          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[var(--text-muted)]">
+            ⌕
+          </span>
+        </div>
 
-            {/* AI Banner */}
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 space-y-2.5">
-              <p className="text-sm font-semibold text-[var(--accent)]">AI Matchmaker Insights</p>
-              <p className="text-sm text-[var(--text-main)]">
-                Aapki skill swap zaroorat ke liye behtareen student matches dhoonde gaye hain jo practical skills mein mahir hain.
-              </p>
-              <div className="flex flex-wrap gap-2 text-xs">
-                {["Graphic Design", "Social Media Posts", "Canva & Photoshop", "Brand Assets"].map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-md border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-2.5 py-1 font-medium text-[var(--accent)]"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+          {categories.map((cat) => {
+            const active = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                  active
+                    ? "bg-[#7c5cff] text-white shadow-[0_6px_18px_-4px_rgba(124,92,255,0.65)]"
+                    : "border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-main)]"
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
-            {/* Filter Tabs */}
-            <div className="flex flex-wrap gap-2">
-              {(["All", "Design & UI", "Development", "Video & Editing", "Content & Writing"] as const).map(
-                (tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setCategory(tab)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition ${
-                      category === tab
-                        ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                        : "border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
-                    }`}
-                  >
-                    {tab}
-                  </button>
-                )
-              )}
-            </div>
+      {/* Student Match Cards */}
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        {filteredMatches.map((student) => {
+          const isRequested = requestedIds.includes(student.id);
+          const isSaved = savedIds.includes(student.id);
 
-            {/* Matches Grid */}
-            <div className="grid gap-4 md:grid-cols-2">
-              {filtered.map((student) => {
-                const isSent = sentIds.includes(student.id);
-                const isSaved = savedIds.includes(student.id);
-                const isSelected = activeStudent.id === student.id;
-
-                return (
-                  <div
-                    key={student.id}
-                    onClick={() => setActiveStudent(student)}
-                    className={`cursor-pointer rounded-xl border p-4 space-y-3 transition ${
-                      isSelected
-                        ? "border-[var(--accent)] bg-[var(--bg-card)]"
-                        : "border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--accent)]/60"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h2 className="font-semibold text-[var(--text-main)]">
-                          {student.name}{" "}
-                          <span className="text-xs font-normal text-[var(--accent)]">
-                            · {student.status}
-                          </span>
-                        </h2>
-                        <p className="text-xs font-medium text-[var(--accent)] mt-0.5">
-                          {student.match}% Match — AI Top Pick
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleToggleSave(student);
-                        }}
-                        className={`rounded-md border px-2.5 py-1 text-xs font-medium transition ${
-                          isSaved
-                            ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)]"
-                            : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
-                        }`}
-                      >
-                        {isSaved ? "Saved" : "Save"}
-                      </button>
-                    </div>
-
-                    <p className="text-sm text-[var(--text-main)]">{student.headline}</p>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {student.skills.map((skill) => (
+          return (
+            <article
+              key={student.id}
+              className="group relative flex flex-col justify-between rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#7c5cff]/45 hover:shadow-[0_24px_50px_-18px_rgba(124,92,255,0.38)] sm:p-6"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3.5">
+                    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7c5cff]/35 via-[#6344f5]/20 to-[#38bdf8]/25 text-sm font-bold text-[#c4b5fd] ring-1 ring-white/10">
+                      {student.initials}
+                      {student.online && (
                         <span
-                          key={skill}
-                          className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-xs text-[var(--text-muted)]"
-                        >
-                          {skill}
-                        </span>
-                      ))}
+                          title="Online now"
+                          className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[var(--bg-card)] bg-emerald-400"
+                        />
+                      )}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleRequestSwap(student);
-                      }}
-                      className={`w-full rounded-lg py-2 text-sm font-semibold border transition ${
-                        isSent
-                          ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                          : "border-[var(--accent)]/60 bg-[var(--accent)]/15 text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
-                      }`}
-                    >
-                      {isSent ? "✓ Swap Sent" : "Request Swap"}
-                    </button>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-base font-bold text-[var(--text-main)]">
+                          {student.name}
+                        </h2>
+                        <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                          {student.university}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                        {student.role} • ★ {student.rating} ({student.swapsCompleted} swaps)
+                      </p>
+                    </div>
+                  </div>
 
-                    <p className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 text-xs text-[var(--text-muted)]">
-                      {student.note}
+                  <div className="shrink-0 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 text-right">
+                    <p className="text-xs font-extrabold text-emerald-400">
+                      {student.matchScore}% Match
+                    </p>
+                    <p className="text-[10px] text-emerald-300/80">AI Synergy</p>
+                  </div>
+                </div>
+
+                {/* Skill Barter Panel */}
+                <div className="mt-5 grid grid-cols-1 gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-main)]/75 p-3.5 sm:grid-cols-2">
+                  <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.05] p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                      ✦ Offers Skill
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-[var(--text-main)] sm:text-sm">
+                      {student.offers}
                     </p>
                   </div>
-                );
-              })}
-            </div>
-          </main>
 
-          {/* Right Active Chat Panel */}
-          <aside className="border-t xl:border-t-0 xl:border-l border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 flex flex-col justify-between gap-4">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">Active Chat</p>
-                  <h3 className="font-semibold text-[var(--text-main)]">{activeStudent.name}</h3>
+                  <div className="rounded-xl border border-[#7c5cff]/25 bg-[#7c5cff]/[0.07] p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#a78bfa]">
+                      ⇄ Wants in Return
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-[var(--text-main)] sm:text-sm">
+                      {student.wants}
+                    </p>
+                  </div>
                 </div>
-                <span className="text-xs font-medium text-[var(--accent)]">{activeStudent.status}</span>
-              </div>
 
-              <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
-                {activeMsgs.map((m) => (
-                  <div
-                    key={m.id}
-                    className={`rounded-xl px-3.5 py-2.5 text-sm max-w-[88%] ${
-                      m.sender === "you"
-                        ? "ml-auto bg-[var(--accent)] text-white"
-                        : "bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-main)]"
-                    }`}
-                  >
-                    <p>{m.text}</p>
-                    <span
-                      className={`block text-[10px] mt-1 ${
-                        m.sender === "you" ? "text-white/80" : "text-[var(--text-muted)]"
-                      }`}
-                    >
-                      {m.time}
+                {/* Portfolio & AI Insight */}
+                <div className="mt-3.5 space-y-2">
+                  <div className="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-xs">
+                    <span className="text-[var(--text-muted)]">Verified Proof:</span>
+                    <span className="font-medium text-[var(--text-main)]">
+                      {student.portfolioPreview}
                     </span>
                   </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                {["Share Requirements", "Ask for Portfolio", "Discuss Swap"].map((chip) => (
-                  <button
-                    key={chip}
-                    type="button"
-                    onClick={() => sendMiniMessage(chip)}
-                    className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-main)] hover:border-[var(--accent)] transition"
-                  >
-                    {chip}
-                  </button>
-                ))}
+                  <div className="flex items-center gap-2 rounded-xl bg-[var(--bg-elevated)]/65 px-3 py-2 text-xs text-[var(--text-muted)]">
+                    <span className="text-[#a78bfa]">⚡</span>
+                    <span>{student.aiReason}</span>
+                  </div>
+                </div>
               </div>
 
-              <div className="flex gap-2">
-                <input
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") sendMiniMessage();
-                  }}
-                  placeholder="Type a message..."
-                  className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)]"
-                />
+              {/* Actions */}
+              <div className="mt-5 flex items-center gap-2.5 border-t border-[var(--border-subtle)] pt-4">
                 <button
                   type="button"
-                  onClick={() => sendMiniMessage()}
-                  className="rounded-lg bg-[var(--accent)] px-3 py-2 text-sm font-semibold text-white hover:opacity-90 transition"
+                  onClick={() => toggleRequest(student.id)}
+                  className={`flex-1 rounded-xl px-4 py-2.5 text-xs font-semibold transition active:scale-[0.99] sm:text-sm ${
+                    isRequested
+                      ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                      : "bg-gradient-to-r from-[#7c5cff] to-[#6344f5] text-white shadow-[0_8px_22px_-6px_rgba(124,92,255,0.75)] hover:brightness-110"
+                  }`}
                 >
-                  Send
+                  {isRequested ? "✓ Swap Proposal Sent" : "Propose Skill Swap"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => toggleSave(student.id)}
+                  aria-label="Save student"
+                  className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
+                    isSaved
+                      ? "border-[#7c5cff]/50 bg-[#7c5cff]/15 text-[#c4b5fd]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                  }`}
+                >
+                  {isSaved ? "★ Saved" : "☆ Save"}
                 </button>
               </div>
+            </article>
+          );
+        })}
+      </section>
 
+      {/* Interactive Modal for Live Demo */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-card)] p-6 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-[var(--text-main)]">
+                  Publish AI Swap Offer
+                </h3>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Instantly notify top-matched builders across campuses
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={() => handleRequestSwap(activeStudent)}
-                className="w-full rounded-lg border border-[var(--accent)]/60 bg-[var(--accent)]/15 py-2 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition"
+                onClick={() => setModalOpen(false)}
+                className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs text-[var(--text-muted)]"
               >
-                Send Swap Offer
+                ✕
               </button>
-
-              <Link
-                href="/chat"
-                className="block w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2 text-center text-sm text-[var(--text-main)] hover:border-[var(--accent)] transition"
-              >
-                View Full Chat Board
-              </Link>
             </div>
-          </aside>
+
+            <form onSubmit={handleCreateOffer} className="mt-5 space-y-4">
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
+                  Skill Category
+                </label>
+                <select
+                  value={offerCategory}
+                  onChange={(e) =>
+                    setOfferCategory(e.target.value as StudentMatch["category"])
+                  }
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3.5 py-2.5 text-sm text-[var(--text-main)] focus:border-[#7c5cff] focus:outline-none"
+                >
+                  <option value="Web & App Dev">Web & App Dev</option>
+                  <option value="UI/UX Design">UI/UX Design</option>
+                  <option value="AI & Data">AI & Data</option>
+                  <option value="Content & Video">Content & Video</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
+                  Skill You Offer
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={offerSkill}
+                  onChange={(e) => setOfferSkill(e.target.value)}
+                  placeholder="e.g. Full-Stack Next.js & AI Integration"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-[#7c5cff] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
+                  Skill You Want in Return
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={wantSkill}
+                  onChange={(e) => setWantSkill(e.target.value)}
+                  placeholder="e.g. Investor Pitch Deck UI/UX"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-[#7c5cff] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="rounded-xl border border-[var(--border-subtle)] px-4 py-2.5 text-xs font-semibold text-[var(--text-muted)]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-xl bg-gradient-to-r from-[#7c5cff] to-[#6344f5] px-5 py-2.5 text-xs font-semibold text-white shadow-lg"
+                >
+                  Launch Offer
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
-
