@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Sidebar } from "@/components/Sidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LaunchGate } from "@/components/LaunchGate";
 
 export const metadata: Metadata = {
   title: "SkillSwap Ai — Neural Peer-to-Peer Skill Exchange",
@@ -15,7 +16,8 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <body className="bg-neural-grid min-h-dvh w-full overflow-x-hidden bg-[var(--bg-main)] text-[var(--text-main)] antialiased selection:bg-[var(--accent)]/30">
-        {/* Ambient Aurora Glow */}
+        <LaunchGate />
+
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(ellipse_75%_55%_at_50%_-10%,rgba(124,92,255,0.25),transparent)]"

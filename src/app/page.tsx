@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { DirectChatModal, type DirectChatPeer } from "@/components/DirectChatModal";
 
 type StudentMatch = {
   id: string;
@@ -103,6 +104,7 @@ export default function ExploreMatchesPage() {
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [aiScanning, setAiScanning] = useState(false);
+  const [activeChatPeer, setActiveChatPeer] = useState<DirectChatPeer | null>(null);
 
   const [offerSkill, setOfferSkill] = useState("");
   const [wantSkill, setWantSkill] = useState("");
@@ -173,7 +175,6 @@ export default function ExploreMatchesPage() {
 
   return (
     <div className="space-y-8">
-      {/* Shark Tank Pitch Hero */}
       <section className="relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-gradient-to-br from-[#121626] via-[#0c0f1a] to-[#080a11] p-6 shadow-[0_28px_70px_-15px_rgba(0,0,0,0.85)] md:p-9">
         <div
           aria-hidden="true"
@@ -225,7 +226,6 @@ export default function ExploreMatchesPage() {
           </div>
         </div>
 
-        {/* Live Telemetry Metrics */}
         <div className="relative mt-7 grid grid-cols-2 gap-3 border-t border-white/10 pt-6 sm:grid-cols-4">
           <div className="rounded-2xl border border-white/5 bg-white/[0.025] p-3.5">
             <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">
@@ -254,7 +254,6 @@ export default function ExploreMatchesPage() {
         </div>
       </section>
 
-      {/* Search & Category Filter Pills */}
       <section className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="relative flex-1">
           <input
@@ -290,7 +289,6 @@ export default function ExploreMatchesPage() {
         </div>
       </section>
 
-      {/* Student Match Cards */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {filteredMatches.map((student) => {
           const isRequested = requestedIds.includes(student.id);
@@ -337,7 +335,6 @@ export default function ExploreMatchesPage() {
                   </div>
                 </div>
 
-                {/* Skill Barter Panel */}
                 <div className="mt-5 grid grid-cols-1 gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-main)]/75 p-3.5 sm:grid-cols-2">
                   <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.05] p-3">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
@@ -358,7 +355,6 @@ export default function ExploreMatchesPage() {
                   </div>
                 </div>
 
-                {/* Portfolio & AI Insight */}
                 <div className="mt-3.5 space-y-2">
                   <div className="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-xs">
                     <span className="text-[var(--text-muted)]">Verified Proof:</span>
@@ -373,31 +369,49 @@ export default function ExploreMatchesPage() {
                 </div>
               </div>
 
-              {/* Actions */}
-              <div className="mt-5 flex items-center gap-2.5 border-t border-[var(--border-subtle)] pt-4">
+              <div className="mt-5 flex items-center gap-2 border-t border-[var(--border-subtle)] pt-4">
                 <button
                   type="button"
                   onClick={() => toggleRequest(student.id)}
-                  className={`flex-1 rounded-xl px-4 py-2.5 text-xs font-semibold transition active:scale-[0.99] sm:text-sm ${
+                  className={`flex-1 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition active:scale-[0.99] sm:text-sm ${
                     isRequested
                       ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
                       : "bg-gradient-to-r from-[#7c5cff] to-[#6344f5] text-white shadow-[0_8px_22px_-6px_rgba(124,92,255,0.75)] hover:brightness-110"
                   }`}
                 >
-                  {isRequested ? "✓ Swap Proposal Sent" : "Propose Skill Swap"}
+                  {isRequested ? "✓ Proposal Sent" : "Propose Swap"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveChatPeer({
+                      id: student.id,
+                      name: student.name,
+                      initials: student.initials,
+                      university: student.university,
+                      role: student.role,
+                      offers: student.offers,
+                      wants: student.wants,
+                      online: student.online,
+                    })
+                  }
+                  className="rounded-xl border border-[#7c5cff]/40 bg-[#7c5cff]/12 px-3.5 py-2.5 text-xs font-semibold text-[#c4b5fd] transition hover:bg-[#7c5cff]/22 sm:text-sm"
+                >
+                  💬 Chat
                 </button>
 
                 <button
                   type="button"
                   onClick={() => toggleSave(student.id)}
                   aria-label="Save student"
-                  className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
+                  className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
                     isSaved
                       ? "border-[#7c5cff]/50 bg-[#7c5cff]/15 text-[#c4b5fd]"
                       : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
                   }`}
                 >
-                  {isSaved ? "★ Saved" : "☆ Save"}
+                  {isSaved ? "★" : "☆"}
                 </button>
               </div>
             </article>
@@ -405,7 +419,6 @@ export default function ExploreMatchesPage() {
         })}
       </section>
 
-      {/* Interactive Modal for Live Demo */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-card)] p-6 shadow-2xl">
@@ -493,6 +506,11 @@ export default function ExploreMatchesPage() {
           </div>
         </div>
       )}
+
+      <DirectChatModal
+        peer={activeChatPeer}
+        onClose={() => setActiveChatPeer(null)}
+      />
     </div>
   );
 }

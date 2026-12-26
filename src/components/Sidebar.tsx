@@ -67,7 +67,6 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Mobile Header */}
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)]/90 px-4 py-3 backdrop-blur-xl md:hidden">
         <Link href="/" className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#7c5cff] via-[#6344f5] to-[#38bdf8] text-xs font-black text-white shadow-md">
@@ -92,7 +91,6 @@ export function Sidebar() {
         </button>
       </div>
 
-      {/* Mobile Slide-Over Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex md:hidden">
           <aside className="flex w-72 max-w-[85vw] flex-col justify-between overflow-y-auto border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4 shadow-2xl">
@@ -141,7 +139,6 @@ export function Sidebar() {
         </div>
       )}
 
-      {/* Desktop Sidebar */}
       <aside className="hidden w-72 shrink-0 flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-5 md:flex">
         <div>
           <Link href="/" className="mb-8 flex items-center gap-3 px-1">
@@ -166,7 +163,6 @@ export function Sidebar() {
         </div>
 
         <div className="space-y-3">
-          {/* Reputation & Trust Score Card */}
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-gradient-to-b from-[var(--bg-card)] to-[var(--bg-main)] p-4">
             <div className="flex items-center justify-between text-[11px]">
               <span className="font-semibold text-[var(--text-muted)]">AI Trust Score</span>
