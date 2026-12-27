@@ -1,86 +1,145 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-const PROFILE_KEYS = ["skillswap_profile", "skillswap_profile_v1"];
+type StoredProfile = {
+  displayName?: string;
+  bio?: string;
+  skills?: string;
+  offeringSkill?: string;
+  lookingFor?: string;
+  availability?: string;
+  avatarUrl?: string;
+};
+
+const KEYS = ["skillswap_profile", "skillswap_profile_v1"] as const;
+
+function readProfile(): StoredProfile {
+  if (typeof window === "undefined") return {};
+  try {
+    for (const key of KEYS) {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) continue;
+      return JSON.parse(raw) as StoredProfile;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return {};
+}
 
 export function ProfileSetupCard() {
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [skills, setSkills] = useState("");
   const [offeringSkill, setOfferingSkill] = useState("");
-  const [lookingForSkill, setLookingForSkill] = useState("");
+  const [lookingFor, setLookingFor] = useState("");
   const [availability, setAvailability] = useState("");
-  const [saved, setSaved] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [savedNotice, setSavedNotice] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    try {
-      for (const key of PROFILE_KEYS) {
-        const raw = window.localStorage.getItem(key);
-        if (!raw) continue;
-        const data = JSON.parse(raw) as Record<string, unknown>;
-        if (typeof data.displayName === "string") setDisplayName(data.displayName);
-        if (typeof data.bio === "string") setBio(data.bio);
-        if (typeof data.skills === "string") setSkills(data.skills);
-        if (typeof data.offeringSkill === "string") setOfferingSkill(data.offeringSkill);
-        if (typeof data.lookingForSkill === "string") setLookingForSkill(data.lookingForSkill);
-        if (typeof data.availability === "string") setAvailability(data.availability);
-        break;
-      }
-    } catch {
-      // ignore invalid JSON
-    }
+    const p = readProfile();
+    setDisplayName(p.displayName ?? "");
+    setBio(p.bio ?? "");
+    setSkills(p.skills ?? "");
+    setOfferingSkill(p.offeringSkill ?? "");
+    setLookingFor(p.lookingFor ?? "");
+    setAvailability(p.availability ?? "");
+    setAvatarUrl(p.avatarUrl ?? "");
   }, []);
 
-  const persistProfile = (next: {
-    displayName: string;
-    bio: string;
-    skills: string;
-    offeringSkill: string;
-    lookingForSkill: string;
-    availability: string;
-  }) => {
-    try {
-      const payload = JSON.stringify(next);
-      for (const key of PROFILE_KEYS) {
-        window.localStorage.setItem(key, payload);
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setAvatarUrl(reader.result);
       }
-      window.dispatchEvent(new Event("skillswap:profile-updated"));
-    } catch {
-      // ignore storage errors
-    }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    persistProfile({
+    const payload: StoredProfile = {
       displayName: displayName.trim(),
       bio: bio.trim(),
       skills: skills.trim(),
       offeringSkill: offeringSkill.trim(),
-      lookingForSkill: lookingForSkill.trim(),
+      lookingFor: lookingFor.trim(),
       availability: availability.trim(),
-    });
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+      avatarUrl,
+    };
+    try {
+      for (const key of KEYS) {
+        window.localStorage.setItem(key, JSON.stringify(payload));
+      }
+      window.dispatchEvent(new Event("skillswap:profile-updated"));
+      setSavedNotice(true);
+      window.setTimeout(() => setSavedNotice(false), 2500);
+    } catch {
+      // Ignore storage errors
+    }
   };
 
   return (
     <form
       onSubmit={handleSave}
-      className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6"
+      className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5"
     >
       <div>
-        <h2 className="text-lg font-semibold text-[var(--text-main)]">
-          Student Profile &amp; Swap Arrangement
+        <h2 className="text-lg font-bold text-[var(--text-main)]">
+          Student Profile & Swap Arrangement
         </h2>
-        <p className="text-sm text-[var(--text-muted)]">
-          Apna naam, bio, skills aur swap arrangement yahan mukammal karein.
+        <p className="text-xs text-[var(--text-muted)]">
+          Apna naam, photo, bio aur skills yahan mukammal karein.
         </p>
       </div>
 
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-main)]">
+          {avatarUrl ? (
+            <img
+              src={avatarUrl}
+              alt="Profile photo"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <span className="text-[11px] text-[var(--text-muted)]">No Photo</span>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handlePhotoChange}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
+          >
+            Gallery se Photo Lagayein
+          </button>
+          {avatarUrl && (
+            <button
+              type="button"
+              onClick={() => setAvatarUrl("")}
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs text-[var(--text-muted)] hover:text-[var(--text-main)]"
+            >
+              Remove
+            </button>
+          )}
+        </div>
+      </div>
+
       <div className="space-y-1.5">
-        <label className="block text-sm font-medium text-[var(--text-main)]">
+        <label className="text-xs font-medium text-[var(--text-main)]">
           Display Name
         </label>
         <input
@@ -88,25 +147,23 @@ export function ProfileSetupCard() {
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
           placeholder="Apna naam likhein (maslan Zaitool Azhar)"
-          className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
+          className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
         />
       </div>
 
       <div className="space-y-1.5">
-        <label className="block text-sm font-medium text-[var(--text-main)]">
-          Bio
-        </label>
+        <label className="text-xs font-medium text-[var(--text-main)]">Bio</label>
         <textarea
           rows={3}
           value={bio}
           onChange={(e) => setBio(e.target.value)}
           placeholder="Apne mutalliq likhein (maslan Graphic Designer, Canva aur Blogs)"
-          className="w-full resize-y rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
+          className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
         />
       </div>
 
       <div className="space-y-1.5">
-        <label className="block text-sm font-medium text-[var(--text-main)]">
+        <label className="text-xs font-medium text-[var(--text-main)]">
           Skills (comma se alag likhein)
         </label>
         <input
@@ -114,60 +171,43 @@ export function ProfileSetupCard() {
           value={skills}
           onChange={(e) => setSkills(e.target.value)}
           placeholder="maslan Canva Design, Blog Writing, Video Editing"
-          className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
+          className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="space-y-1.5">
-          <label className="block text-sm font-medium text-[var(--text-main)]">
-            Offering Skill
-          </label>
-          <input
-            type="text"
-            value={offeringSkill}
-            onChange={(e) => setOfferingSkill(e.target.value)}
-            placeholder="Jo skill aap faraham kar sakte hain"
-            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="block text-sm font-medium text-[var(--text-main)]">
-            Looking For
-          </label>
-          <input
-            type="text"
-            value={lookingForSkill}
-            onChange={(e) => setLookingForSkill(e.target.value)}
-            placeholder="Jo skill aap seekhna chahte hain"
-            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="block text-sm font-medium text-[var(--text-main)]">
-            Availability
-          </label>
-          <input
-            type="text"
-            value={availability}
-            onChange={(e) => setAvailability(e.target.value)}
-            placeholder="maslan Weekends / Evening"
-            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
-          />
-        </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <input
+          type="text"
+          value={offeringSkill}
+          onChange={(e) => setOfferingSkill(e.target.value)}
+          placeholder="Jo skill aap faraham kar sakte hain"
+          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
+        />
+        <input
+          type="text"
+          value={lookingFor}
+          onChange={(e) => setLookingFor(e.target.value)}
+          placeholder="Jo skill aap seekhna chahte hain"
+          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
+        />
+        <input
+          type="text"
+          value={availability}
+          onChange={(e) => setAvailability(e.target.value)}
+          placeholder="maslan Weekends / Evening"
+          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
+        />
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-1">
-        {saved && (
-          <span className="text-sm font-medium text-[var(--accent)]">
-            Profile mehfooz ho gayi hai.
+      <div className="flex items-center justify-end gap-3">
+        {savedNotice && (
+          <span className="text-xs font-medium text-emerald-400">
+            Profile save ho gayi hai.
           </span>
         )}
         <button
           type="submit"
-          className="cursor-pointer rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          className="rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90"
         >
           Save Profile
         </button>

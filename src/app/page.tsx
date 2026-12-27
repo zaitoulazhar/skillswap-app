@@ -1,9 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DirectChatModal, type DirectChatPeer } from "@/components/DirectChatModal";
+import {
+  DirectChatModal,
+  type DirectChatPeer,
+} from "@/components/DirectChatModal";
 
-type MatchItem = DirectChatPeer & { matchScore: number };
+type MatchItem = DirectChatPeer & {
+  matchScore: number;
+  avatarUrl: string;
+};
 
 type SwapRequestRecord = {
   id: string;
@@ -17,6 +23,11 @@ type SwapRequestRecord = {
 
 const SWAPS_KEY = "skillswap_requests_v1";
 
+function makeAvatar(bg1: string, bg2: string, label: string) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="url(#g)"/><circle cx="60" cy="44" r="20" fill="rgba(255,255,255,0.9)"/><path d="M24 104c4-20 19-32 36-32s32 12 36 32" fill="rgba(255,255,255,0.9)"/><text x="60" y="114" text-anchor="middle" font-size="11" font-family="sans-serif" fill="rgba(255,255,255,0.85)">${label}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
 const matches: MatchItem[] = [
   {
     id: "peer-1",
@@ -28,6 +39,7 @@ const matches: MatchItem[] = [
     wants: "Next.js",
     online: true,
     matchScore: 95,
+    avatarUrl: makeAvatar("#7c5cff", "#ec4899", "AK"),
   },
   {
     id: "peer-2",
@@ -39,6 +51,7 @@ const matches: MatchItem[] = [
     wants: "UI/UX Design",
     online: true,
     matchScore: 92,
+    avatarUrl: makeAvatar("#0ea5e9", "#6366f1", "BA"),
   },
   {
     id: "peer-3",
@@ -50,6 +63,7 @@ const matches: MatchItem[] = [
     wants: "React",
     online: false,
     matchScore: 89,
+    avatarUrl: makeAvatar("#f59e0b", "#ef4444", "ST"),
   },
   {
     id: "peer-4",
@@ -61,6 +75,7 @@ const matches: MatchItem[] = [
     wants: "Python",
     online: true,
     matchScore: 91,
+    avatarUrl: makeAvatar("#10b981", "#06b6d4", "HR"),
   },
   {
     id: "peer-5",
@@ -72,6 +87,7 @@ const matches: MatchItem[] = [
     wants: "TypeScript",
     online: true,
     matchScore: 94,
+    avatarUrl: makeAvatar("#8b5cf6", "#14b8a6", "ZM"),
   },
   {
     id: "peer-6",
@@ -83,6 +99,7 @@ const matches: MatchItem[] = [
     wants: "Tailwind CSS",
     online: false,
     matchScore: 88,
+    avatarUrl: makeAvatar("#3b82f6", "#a855f7", "UF"),
   },
 ];
 
@@ -146,7 +163,9 @@ export default function HomePage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-[var(--text-main)]">Explore Matches</h1>
+        <h1 className="text-xl font-bold text-[var(--text-main)]">
+          Explore Matches
+        </h1>
         <input
           type="text"
           value={query}
@@ -173,8 +192,12 @@ export default function HomePage() {
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-xs font-bold text-[#c4b5fd]">
-                    {peer.initials}
+                  <div className="relative h-11 w-11 shrink-0">
+                    <img
+                      src={peer.avatarUrl}
+                      alt={peer.name}
+                      className="h-11 w-11 rounded-xl border border-[var(--border-subtle)] object-cover"
+                    />
                     {peer.online && (
                       <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-card)] bg-emerald-400" />
                     )}
