@@ -1,76 +1,81 @@
 @import "tailwindcss";
 
-:root {
-  --bg-main: #050608;
-  --bg-card: #0b0d12;
-  --bg-elevated: #12151d;
-  --border-subtle: rgba(244, 244, 246, 0.12);
-  --border-strong: rgba(255, 255, 255, 0.28);
-  --text-main: #f6f6f8;
-  --text-muted: #9ca3af;
-  --accent: #f4f4f5;
-  --accent-ok: #10b981;
+:root,
+html[data-theme="dark"] {
+  --bg-main: #07100e;
+  --bg-card: #0d1b18;
+  --bg-elevated: #142622;
+  --border-subtle: rgba(167, 243, 208, 0.14);
+  --text-main: #f3f8f6;
+  --text-muted: #9cb3ab;
+  --accent: #10b981;
+  --accent-sand: #e6d5b8;
+}
+
+html[data-theme="light"] {
+  --bg-main: #f7f4ed;
+  --bg-card: #ffffff;
+  --bg-elevated: #efeae0;
+  --border-subtle: rgba(6, 78, 59, 0.14);
+  --text-main: #06281e;
+  --text-muted: #4b635b;
+  --accent: #059669;
+  --accent-sand: #9a6b2f;
 }
 
 html,
 body {
   background-color: var(--bg-main);
   color: var(--text-main);
-  accent-color: #f4f4f5;
+  accent-color: var(--accent);
 }
 
-.bg-noir-atelier {
-  background-color: #050608;
+.bg-sovereign-emerald {
+  background-color: var(--bg-main);
   background-image:
-    radial-gradient(1200px circle at 50% -18%, rgba(255, 255, 255, 0.095), transparent 52%),
-    radial-gradient(700px circle at 88% 12%, rgba(212, 212, 216, 0.05), transparent 45%);
+    radial-gradient(1100px circle at 10% -12%, rgba(16, 185, 129, 0.22), transparent 50%),
+    radial-gradient(900px circle at 92% 6%, rgba(230, 213, 184, 0.14), transparent 46%),
+    radial-gradient(700px circle at 50% 105%, rgba(5, 150, 105, 0.12), transparent 55%);
 }
 
-.atelier-card {
+.sovereign-card {
   position: relative;
   background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.052) 0%,
-    rgba(255, 255, 255, 0.014) 100%
+    165deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(13, 27, 24, 0.92) 45%,
+    rgba(7, 16, 14, 0.98) 100%
   );
-  border: 1px solid rgba(244, 244, 246, 0.12);
+  border: 1px solid var(--border-subtle);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.11),
-    0 28px 70px -36px rgba(0, 0, 0, 0.95);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+    0 24px 60px -32px rgba(0, 0, 0, 0.85);
 }
 
-.atelier-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
+html[data-theme="light"] .sovereign-card {
   background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.045) 50%,
-    transparent 80%
+    165deg,
+    #ffffff 0%,
+    #fbf9f5 65%,
+    #f3efe6 100%
   );
-  opacity: 0;
-  transition: opacity 280ms ease;
-}
-
-.atelier-card:hover::before {
-  opacity: 1;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    0 18px 40px -28px rgba(6, 78, 59, 0.22);
 }
 
 input[type="checkbox"]:checked,
 input[type="radio"]:checked {
-  background-color: #f4f4f5 !important;
-  border-color: #f4f4f5 !important;
+  background-color: var(--accent) !important;
+  border-color: var(--accent) !important;
 }
 
 input:focus,
 textarea:focus,
 select:focus {
   outline: none !important;
-  border-color: rgba(255, 255, 255, 0.45) !important;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25) !important;
 }
 
 @layer utilities {
@@ -83,9 +88,9 @@ select:focus {
   [class*="bg-violet-"],
   [class*="bg-fuchsia-"],
   [class*="bg-indigo-"] {
-    --tw-gradient-from: #27272a !important;
-    --tw-gradient-via: #18181b !important;
-    --tw-gradient-to: #09090b !important;
+    --tw-gradient-from: #059669 !important;
+    --tw-gradient-via: #0d9488 !important;
+    --tw-gradient-to: #064e3b !important;
   }
 
   [class*="border-purple-"],
@@ -96,14 +101,14 @@ select:focus {
   [class*="ring-violet-"],
   [class*="ring-fuchsia-"],
   [class*="ring-indigo-"] {
-    border-color: rgba(244, 244, 246, 0.28) !important;
-    --tw-ring-color: rgba(244, 244, 246, 0.25) !important;
+    border-color: rgba(16, 185, 129, 0.4) !important;
+    --tw-ring-color: rgba(16, 185, 129, 0.3) !important;
   }
 
   [class*="text-purple-"],
   [class*="text-violet-"],
   [class*="text-fuchsia-"],
   [class*="text-indigo-"] {
-    color: #e4e4e7 !important;
+    color: #6ee7b7 !important;
   }
 }
