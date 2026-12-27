@@ -12,6 +12,7 @@ export type DirectChatPeer = {
   offers: string;
   wants: string;
   online: boolean;
+  avatarUrl?: string;
 };
 
 type ChatMessage = {
@@ -49,6 +50,7 @@ export function DirectChatModal({
   const [showScrollDown, setShowScrollDown] = useState(false);
   const [recording, setRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   const listRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -60,6 +62,7 @@ export function DirectChatModal({
   useEffect(() => {
     if (!peer) return;
 
+    setAvatarFailed(false);
     setMenuOpenId(null);
     setEditingId(null);
     setEditDraft("");
@@ -142,8 +145,7 @@ export function DirectChatModal({
   };
 
   const appendVoiceMessage = (audioUrl?: string, durationSec = 4) => {
-    const spoken =
-      draft.trim() || "Voice note skill swap ki guftagu ke liye irsal kiya gaya hai.";
+    const spoken = draft.trim() || "Voice note bheja gaya hai.";
     const newMsg: ChatMessage = {
       id: `${Date.now()}`,
       sender: "me",
@@ -273,6 +275,8 @@ export function DirectChatModal({
     }
   };
 
+  const showPhoto = Boolean(peer.avatarUrl) && !avatarFailed;
+
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-xs">
       <button
@@ -286,7 +290,16 @@ export function DirectChatModal({
         <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7c5cff]/35 to-[#38bdf8]/25 text-sm font-bold text-[#c4b5fd] ring-1 ring-white/10">
-              {peer.initials}
+              {showPhoto ? (
+                <img
+                  src={peer.avatarUrl}
+                  alt={peer.name}
+                  onError={() => setAvatarFailed(true)}
+                  className="h-full w-full rounded-2xl object-cover"
+                />
+              ) : (
+                peer.initials
+              )}
               {peer.online && (
                 <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[var(--bg-card)] bg-emerald-400" />
               )}
@@ -338,7 +351,7 @@ export function DirectChatModal({
         >
           {messages.length === 0 ? (
             <div className="flex h-full items-center justify-center text-center text-xs text-[var(--text-muted)]">
-              Guftagu saaf kar di gayi hai. Naya paigham ya voice note irsal karein.
+              Yahan message shuru karein ya voice note bhejein.
             </div>
           ) : (
             messages.map((m) => {
@@ -473,8 +486,8 @@ export function DirectChatModal({
               onChange={(e) => setDraft(e.target.value)}
               placeholder={
                 recording
-                  ? `Recording... ${recordSeconds}s (irsal ke liye mic dabayein)`
-                  : `${peer.name.split(" ")[0]} ko niji paigham likhein...`
+                  ? `Recording... ${recordSeconds}s (bhejne ke liye mic dabayein)`
+                  : `${peer.name.split(" ")[0]} ko message type karein...`
               }
               className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-[#7c5cff] focus:outline-none"
             />
