@@ -17,7 +17,8 @@ type SwapRequestRecord = {
   peerName: string;
   offers: string;
   wants: string;
-  status: "Pending";
+  direction?: "incoming" | "outgoing";
+  status: "Pending" | "Accepted" | "Declined";
   createdAt: string;
 };
 
@@ -100,7 +101,11 @@ function dedupeSwaps(records: SwapRequestRecord[]): SwapRequestRecord[] {
     const key = `${r.peerId}|${r.offers.toLowerCase()}|${r.wants.toLowerCase()}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push(r);
+    out.push({
+      ...r,
+      direction: r.direction ?? "outgoing",
+      status: r.status ?? "Pending",
+    });
   }
   return out;
 }
@@ -152,6 +157,7 @@ export default function HomePage() {
         peerName: peer.name,
         offers: peer.offers,
         wants: peer.wants,
+        direction: "outgoing",
         status: "Pending",
         createdAt: new Date().toLocaleTimeString([], {
           hour: "2-digit",
@@ -189,7 +195,7 @@ export default function HomePage() {
 
   return (
     <div className="space-y-6">
-      <section className="aurora-card overflow-hidden rounded-3xl p-6 md:p-8">
+      <section className="aurora-card relative overflow-hidden rounded-3xl border border-purple-400/35 bg-gradient-to-br from-purple-600/15 via-[var(--bg-card)] to-sky-500/10 p-6 md:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
             <div className="hidden rounded-2xl border border-purple-400/35 bg-purple-500/10 p-2 sm:block">
