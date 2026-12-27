@@ -28,11 +28,11 @@ export function LaunchGate() {
       } catch {
         // Ignore storage errors
       }
-    }, 1250);
+    }, 1350);
 
     const hideTimer = window.setTimeout(() => {
       setVisible(false);
-    }, 1650);
+    }, 1750);
 
     return () => {
       window.clearTimeout(leaveTimer);
@@ -46,7 +46,9 @@ export function LaunchGate() {
     <div
       aria-hidden="true"
       className={`fixed inset-0 z-50 flex items-center justify-center bg-[#05060a] px-5 transition-all duration-400 ease-out ${
-        leaving ? "scale-105 opacity-0 pointer-events-none" : "scale-100 opacity-100"
+        leaving
+          ? "pointer-events-none scale-105 opacity-0"
+          : "scale-100 opacity-100"
       }`}
     >
       <div className="pointer-events-none absolute h-80 w-80 rounded-full bg-[#7c5cff]/25 blur-3xl" />
@@ -68,10 +70,34 @@ export function LaunchGate() {
           </p>
         </div>
 
-        <div className="mt-6 h-1 w-40 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full w-full animate-pulse rounded-full bg-gradient-to-r from-[#7c5cff] to-emerald-400" />
+        <div className="mt-6 h-1.5 w-44 overflow-hidden rounded-full bg-white/10">
+          <div className="splash-progress h-full w-full rounded-full bg-gradient-to-r from-[#7c5cff] via-[#a78bfa] to-emerald-400" />
         </div>
       </div>
+
+      <style jsx>{`
+        .splash-progress {
+          transform: scaleX(0);
+          transform-origin: left center;
+          animation: splashFill 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes splashFill {
+          0% {
+            transform: scaleX(0);
+          }
+          100% {
+            transform: scaleX(1);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .splash-progress {
+            transform: scaleX(1);
+            animation: none;
+          }
+        }
+      `}</style>
     </div>
   );
 }
