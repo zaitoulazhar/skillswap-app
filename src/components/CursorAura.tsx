@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Spark = {
   x: number;
@@ -13,12 +13,47 @@ type Spark = {
   color: string;
 };
 
+function readCursorEnabled(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    const direct = window.localStorage.getItem("skillswap_cursor_v1");
+    if (direct === "false" || direct === "off" || direct === "0") return false;
+    if (direct === "true" || direct === "on" || direct === "1") return true;
+
+    const rawSettings = window.localStorage.getItem("skillswap_settings_v1");
+    if (rawSettings) {
+      const parsed = JSON.parse(rawSettings) as Record<string, unknown>;
+      if (typeof parsed.cursorGlow === "boolean") return parsed.cursorGlow;
+      if (typeof parsed.glitterCursor === "boolean") return parsed.glitterCursor;
+      if (typeof parsed.cursorAura === "boolean") return parsed.cursorAura;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return true;
+}
+
 export function CursorAura() {
+  const [enabled, setEnabled] = useState(true);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    const sync = () => setEnabled(readCursorEnabled());
+    sync();
+
+    window.addEventListener("storage", sync);
+    window.addEventListener("skillswap:settings-updated", sync);
+    window.addEventListener("skillswap:cursor-updated", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("skillswap:settings-updated", sync);
+      window.removeEventListener("skillswap:cursor-updated", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!enabled || typeof window === "undefined") return;
     const isTouch = window.matchMedia("(pointer: coarse)").matches;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (isTouch || reduced) return;
@@ -39,10 +74,10 @@ export function CursorAura() {
     let rafId = 0;
 
     const colors = [
-      "rgba(255, 255, 255, 0.96)",
-      "rgba(228, 228, 231, 0.9)",
-      "rgba(161, 161, 170, 0.85)",
-      "rgba(52, 211, 153, 0.72)",
+      "rgba(192, 132, 252, 0.95)",
+      "rgba(168, 85, 247, 0.9)",
+      "rgba(56, 189, 248, 0.9)",
+      "rgba(245, 243, 255, 0.85)",
     ];
 
     const addSparks = (x: number, y: number, count: number) => {
@@ -57,7 +92,7 @@ export function CursorAura() {
           vy: Math.sin(angle) * speed - 0.25,
           life: maxLife,
           maxLife,
-          size: 1.1 + Math.random() * 2.1,
+          size: 1.2 + Math.random() * 2.1,
           color: colors[Math.floor(Math.random() * colors.length)],
         });
       }
@@ -122,14 +157,16 @@ export function CursorAura() {
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("resize", onResize);
     };
-  }, []);
+  }, [enabled]);
+
+  if (!enabled) return null;
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40">
       <canvas ref={canvasRef} className="h-full w-full" />
       <div
         ref={ringRef}
-        className="fixed left-0 top-0 h-[42px] w-[42px] rounded-full border border-white/35 bg-white/[0.04] shadow-[0_0_28px_rgba(255,255,255,0.16)] backdrop-blur-[1px]"
+        className="fixed left-0 top-0 h-[42px] w-[42px] rounded-full border border-purple-400/50 bg-gradient-to-br from-purple-500/15 to-sky-400/10 shadow-[0_0_28px_rgba(168,85,247,0.38)] backdrop-blur-[1px]"
       />
     </div>
   );
