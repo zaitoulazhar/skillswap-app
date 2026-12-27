@@ -88,11 +88,12 @@ export function DirectChatModal({ peer, onClose }: DirectChatModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
       onClick={onClose}
     >
-      <div
-        className="aurora-card flex max-h-[82dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-purple-400/40"
+      <aside
+        aria-label={`Direct messages with ${peer.name}`}
+        className="aurora-card flex h-full w-full max-w-md flex-col border-y-0 border-r-0 border-l border-purple-400/40 rounded-none sm:rounded-l-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
@@ -108,7 +109,7 @@ export function DirectChatModal({ peer, onClose }: DirectChatModalProps) {
                 {peer.name}
               </h2>
               <p className="text-[11px] text-[var(--text-muted)]">
-                {peer.offers} ⇄ {peer.wants}
+                {peer.university} • {peer.offers} ⇄ {peer.wants}
               </p>
             </div>
           </div>
@@ -116,7 +117,7 @@ export function DirectChatModal({ peer, onClose }: DirectChatModalProps) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close private chat"
+            aria-label="Close direct message drawer"
             className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-semibold text-[var(--text-muted)] transition hover:text-[var(--text-main)]"
           >
             ✕
@@ -132,7 +133,7 @@ export function DirectChatModal({ peer, onClose }: DirectChatModalProps) {
                 className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${
+                  className={`max-w-[84%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${
                     isMe
                       ? "btn-aurora-primary bg-gradient-to-r from-purple-500 to-sky-400 font-semibold text-slate-950"
                       : "border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)]"
@@ -156,7 +157,7 @@ export function DirectChatModal({ peer, onClose }: DirectChatModalProps) {
             type="text"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder={`${peer.name} ko message likhein...`}
+            placeholder={`${peer.name} ko DM likhein...`}
             className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-4 py-2.5 text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-purple-400 focus:outline-none"
           />
           <button
@@ -166,7 +167,7 @@ export function DirectChatModal({ peer, onClose }: DirectChatModalProps) {
             Send
           </button>
         </form>
-      </div>
+      </aside>
     </div>
   );
 }

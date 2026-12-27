@@ -3,40 +3,18 @@
 import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 
-const STORAGE_KEY = "skillswap_splash_seen_v6";
+const TAGLINE = "Learn. Share. Grow Together.";
 
 export function LaunchGate() {
   const [visible, setVisible] = useState(true);
-  const [leaving, setLeaving] = useState(false);
+  const [fading, setFading] = useState(false);
 
   useEffect(() => {
-    let shouldSkip = false;
-    try {
-      shouldSkip = window.sessionStorage.getItem(STORAGE_KEY) === "1";
-    } catch {
-      shouldSkip = false;
-    }
-
-    if (shouldSkip) {
-      setVisible(false);
-      return;
-    }
-
-    const leaveTimer = window.setTimeout(() => {
-      setLeaving(true);
-      try {
-        window.sessionStorage.setItem(STORAGE_KEY, "1");
-      } catch {
-        // Ignore storage errors
-      }
-    }, 1350);
-
-    const hideTimer = window.setTimeout(() => {
-      setVisible(false);
-    }, 1750);
+    const fadeTimer = window.setTimeout(() => setFading(true), 650);
+    const hideTimer = window.setTimeout(() => setVisible(false), 1050);
 
     return () => {
-      window.clearTimeout(leaveTimer);
+      window.clearTimeout(fadeTimer);
       window.clearTimeout(hideTimer);
     };
   }, []);
@@ -46,42 +24,28 @@ export function LaunchGate() {
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#07080b] px-6 transition-all duration-400 ease-out ${
-        leaving
-          ? "pointer-events-none scale-[1.03] opacity-0"
-          : "scale-100 opacity-100"
+      className={`bg-obsidian-aurora fixed inset-0 z-50 flex flex-col items-center justify-center transition-opacity duration-300 ${
+        fading ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <div className="platinum-card flex w-full max-w-sm flex-col items-center rounded-3xl p-8 text-center">
-        <div className="rounded-2xl border border-white/15 bg-black/50 p-2">
-          <BrandLogo sizeClass="h-24 w-24" priorityLabel="SkillSwap Ai" />
+      <div className="aurora-card flex flex-col items-center gap-4 rounded-3xl border border-purple-400/40 px-10 py-8 text-center">
+        <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-purple-400/45 bg-purple-500/15 shadow-[0_0_40px_rgba(168,85,247,0.35)]">
+          <BrandLogo sizeClass="h-12 w-12" priorityLabel="SkillSwap Ai" />
         </div>
-        <h1 className="mt-5 text-2xl font-bold tracking-tight text-white">
-          SkillSwap AI
-        </h1>
-        <p className="mt-1 text-xs tracking-wide text-zinc-400">
-          Learn. Share. Grow Together.
-        </p>
-        <div className="mt-6 h-1 w-40 overflow-hidden rounded-full bg-white/10">
-          <div className="splash-bar h-full w-full rounded-full bg-gradient-to-r from-zinc-400 via-white to-emerald-400" />
+
+        <div className="space-y-1">
+          <p className="text-lg font-extrabold tracking-tight text-[var(--text-main)]">
+            SkillSwap AI
+          </p>
+          <p className="text-xs font-medium text-[var(--text-muted)]">
+            {TAGLINE}
+          </p>
+        </div>
+
+        <div className="h-1.5 w-40 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+          <div className="h-full w-full animate-pulse rounded-full bg-gradient-to-r from-purple-500 to-sky-400" />
         </div>
       </div>
-
-      <style jsx>{`
-        .splash-bar {
-          transform: scaleX(0);
-          transform-origin: left center;
-          animation: barFill 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        @keyframes barFill {
-          0% {
-            transform: scaleX(0);
-          }
-          100% {
-            transform: scaleX(1);
-          }
-        }
-      `}</style>
     </div>
   );
 }
