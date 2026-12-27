@@ -150,27 +150,93 @@ export default function HomePage() {
       .includes(query.toLowerCase())
   );
 
+  const avgMatch = Math.round(
+    matches.reduce((acc, item) => acc + item.matchScore, 0) / matches.length
+  );
+  const onlineCount = matches.filter((item) => item.online).length;
+
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-4">
-        <div className="flex items-center gap-3.5">
-          <BrandLogo sizeClass="h-12 w-12" priorityLabel="SkillSwap Ai logo" />
-          <div>
-            <h1 className="text-xl font-bold text-[var(--text-main)]">
-              Explore Matches
-            </h1>
-            <p className="text-xs font-medium text-[#c4b5fd]">{TAGLINE}</p>
+    <div className="space-y-6">
+      <section className="relative overflow-hidden rounded-3xl border border-slate-700/70 bg-gradient-to-br from-[#0b1220] via-[#090d16] to-[#05070c] p-6 shadow-2xl">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-cyan-500/10 blur-3xl" />
+
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
+                Shark Tank Cohort • Zero Cash Swaps
+              </span>
+              <span className="rounded-full border border-slate-700 bg-slate-900/80 px-3 py-1 text-[11px] font-medium text-slate-300">
+                {TAGLINE}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3.5">
+              <BrandLogo
+                sizeClass="h-12 w-12"
+                priorityLabel="SkillSwap Ai logo"
+              />
+              <div>
+                <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                  Trade Real Skills. Skip Tuition Hype.
+                </h1>
+                <p className="mt-1 max-w-2xl text-sm text-slate-300">
+                  NUST, FAST, LUMS, IBA, COMSATS aur NED ke top builders ke
+                  saath direct skill barter karo — aaj Figma sikhao, kal Next.js
+                  ya AI ship karo.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="w-full lg:max-w-xs">
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Filter Matches
+            </label>
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Figma, Next.js, NUST..."
+              className="w-full rounded-xl border border-slate-700 bg-slate-950/90 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-cyan-400"
+            />
           </div>
         </div>
 
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Skill ya naam search karein..."
-          className="w-full max-w-xs rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
-        />
-      </div>
+        <div className="relative mt-6 grid grid-cols-2 gap-3 border-t border-slate-800/90 pt-4 sm:grid-cols-4">
+          <div className="rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-3">
+            <p className="text-[11px] uppercase tracking-wider text-slate-400">
+              Verified Peers
+            </p>
+            <p className="mt-1 text-lg font-bold text-white">
+              {matches.length} Builders
+            </p>
+          </div>
+          <div className="rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-3">
+            <p className="text-[11px] uppercase tracking-wider text-slate-400">
+              Online Now
+            </p>
+            <p className="mt-1 text-lg font-bold text-emerald-400">
+              {onlineCount} Live
+            </p>
+          </div>
+          <div className="rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-3">
+            <p className="text-[11px] uppercase tracking-wider text-slate-400">
+              Avg Compatibility
+            </p>
+            <p className="mt-1 text-lg font-bold text-cyan-300">{avgMatch}%</p>
+          </div>
+          <div className="rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-3">
+            <p className="text-[11px] uppercase tracking-wider text-slate-400">
+              Swaps Sent
+            </p>
+            <p className="mt-1 text-lg font-bold text-white">
+              {requestedIds.length} Active
+            </p>
+          </div>
+        </div>
+      </section>
 
       {notice && (
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-300">
@@ -185,40 +251,43 @@ export default function HomePage() {
           return (
             <div
               key={peer.id}
-              className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4"
+              className="space-y-3 rounded-2xl border border-slate-800 bg-[#0b101b] p-4 transition hover:border-slate-600"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-fuchsia-400/30 bg-gradient-to-br from-purple-500/35 via-fuchsia-500/30 to-pink-500/30 text-xs font-bold text-purple-100 shadow-sm">
+                  <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-600/70 bg-gradient-to-br from-slate-700 via-slate-800 to-slate-950 text-xs font-bold text-slate-100 shadow-sm">
                     {peer.initials}
                     {peer.online && (
-                      <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-card)] bg-emerald-400" />
+                      <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0b101b] bg-emerald-400" />
                     )}
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-[var(--text-main)]">
+                    <p className="text-sm font-semibold text-white">
                       {peer.name}
                     </p>
-                    <p className="text-xs text-[var(--text-muted)]">
-                      {peer.university}
+                    <p className="text-xs text-slate-400">
+                      {peer.university} • {peer.role}
                     </p>
                   </div>
                 </div>
-                <span className="rounded-lg bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-400">
+                <span className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-300">
                   {peer.matchScore}%
                 </span>
               </div>
 
-              <p className="text-xs text-[var(--text-muted)]">
-                <span className="text-emerald-400">{peer.offers}</span> ⇄{" "}
-                <span className="text-[#c4b5fd]">{peer.wants}</span>
+              <p className="text-xs text-slate-400">
+                <span className="font-medium text-emerald-400">
+                  {peer.offers}
+                </span>{" "}
+                ⇄{" "}
+                <span className="font-medium text-cyan-300">{peer.wants}</span>
               </p>
 
               <div className="flex gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setActivePeer(peer)}
-                  className="flex-1 rounded-xl bg-[var(--accent)] py-2 text-xs font-semibold text-white transition hover:opacity-90"
+                  className="flex-1 rounded-xl bg-white py-2 text-xs font-semibold text-slate-950 transition hover:bg-slate-200"
                 >
                   Message
                 </button>
@@ -229,7 +298,7 @@ export default function HomePage() {
                   className={`rounded-xl border px-3 py-2 text-xs font-medium transition ${
                     isRequested
                       ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)] hover:border-[var(--accent)]"
+                      : "border-slate-700 bg-slate-900 text-slate-100 hover:border-cyan-400/60"
                   }`}
                 >
                   {isRequested ? "Requested ✓" : "Swap"}
