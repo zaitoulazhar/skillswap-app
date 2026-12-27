@@ -189,17 +189,17 @@ export default function HomePage() {
 
   return (
     <div className="space-y-6">
-      <section className="sovereign-card overflow-hidden rounded-3xl p-6 md:p-8">
+      <section className="orbit-card overflow-hidden rounded-3xl p-6 md:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
-            <div className="hidden rounded-2xl border border-emerald-400/35 bg-emerald-500/10 p-2 sm:block">
+            <div className="hidden rounded-2xl border border-cyan-300/35 bg-cyan-400/10 p-2 sm:block">
               <BrandLogo
                 sizeClass="h-14 w-14"
                 priorityLabel="SkillSwap Ai logo"
               />
             </div>
             <div className="space-y-1.5">
-              <span className="inline-flex rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-0.5 text-[11px] font-semibold text-amber-200">
+              <span className="inline-flex rounded-full border border-amber-300/35 bg-amber-300/15 px-3 py-0.5 text-[11px] font-semibold text-amber-200">
                 {TAGLINE}
               </span>
               <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-main)] sm:text-3xl">
@@ -225,7 +225,7 @@ export default function HomePage() {
               onClick={() => setOnlyOnline((prev) => !prev)}
               className={`shrink-0 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
                 onlyOnline
-                  ? "border-emerald-400 bg-emerald-500 text-slate-950"
+                  ? "border-cyan-300 bg-cyan-400 text-slate-950"
                   : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)]"
               }`}
             >
@@ -243,7 +243,7 @@ export default function HomePage() {
           </div>
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3">
             <p className="text-xs text-[var(--text-muted)]">Online Now</p>
-            <p className="mt-1 text-xl font-extrabold text-emerald-400">
+            <p className="mt-1 text-xl font-extrabold text-cyan-300">
               {onlineCount}
             </p>
           </div>
@@ -263,7 +263,7 @@ export default function HomePage() {
       </section>
 
       {notice && (
-        <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-2.5 text-xs font-semibold text-emerald-200">
+        <div className="rounded-xl border border-cyan-400/40 bg-cyan-400/15 px-4 py-2.5 text-xs font-semibold text-cyan-200">
           {notice}
         </div>
       )}
@@ -275,12 +275,12 @@ export default function HomePage() {
           return (
             <article
               key={peer.id}
-              className="sovereign-card flex flex-col justify-between rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-emerald-400/50"
+              className="orbit-card flex flex-col justify-between rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-cyan-300/50"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/40 bg-gradient-to-br from-emerald-500/25 to-amber-300/10 text-xs font-extrabold text-emerald-200">
+                    <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-300/40 bg-gradient-to-br from-cyan-400/20 to-amber-300/10 text-xs font-extrabold text-cyan-200">
                       {peer.initials}
                       {peer.online && (
                         <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-card)] bg-emerald-400" />
@@ -295,13 +295,13 @@ export default function HomePage() {
                       </p>
                     </div>
                   </div>
-                  <span className="rounded-lg border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-300">
+                  <span className="rounded-lg border border-cyan-300/35 bg-cyan-400/15 px-2 py-0.5 text-xs font-bold text-cyan-200">
                     {peer.matchScore}%
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-xs">
-                  <span className="font-semibold text-emerald-400">
+                  <span className="font-semibold text-cyan-300">
                     {peer.offers}
                   </span>
                   <span className="text-[var(--text-muted)]">⇄</span>
@@ -315,7 +315,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setActivePeer(peer)}
-                  className="flex-1 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 py-2 text-xs font-bold text-slate-950 transition hover:brightness-105"
+                  className="flex-1 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-300 py-2 text-xs font-bold text-slate-950 transition hover:brightness-105"
                 >
                   Message
                 </button>
@@ -326,7 +326,7 @@ export default function HomePage() {
                   className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
                     isRequested
                       ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)] hover:border-emerald-400/50"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)] hover:border-cyan-300/50"
                   }`}
                 >
                   {isRequested ? "Requested ✓" : "Swap"}
