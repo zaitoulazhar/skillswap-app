@@ -189,7 +189,7 @@ export default function HomePage() {
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/30 bg-gradient-to-br from-amber-500/30 to-orange-500/25 text-xs font-bold text-amber-200">
+                  <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-fuchsia-400/30 bg-gradient-to-br from-purple-500/35 via-fuchsia-500/30 to-pink-500/30 text-xs font-bold text-purple-100 shadow-sm">
                     {peer.initials}
                     {peer.online && (
                       <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-card)] bg-emerald-400" />
