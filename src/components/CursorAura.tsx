@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 type Spark = {
   x: number;
@@ -10,45 +10,22 @@ type Spark = {
   life: number;
   maxLife: number;
   size: number;
-  hue: number;
+  tint: string;
 };
 
-const SETTINGS_KEY = "skillswap_settings_v1";
-
-function readCursorAuraEnabled(): boolean {
-  if (typeof window === "undefined") return true;
-  try {
-    const raw = window.localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return true;
-    const parsed = JSON.parse(raw) as { cursorAura?: boolean };
-    return typeof parsed.cursorAura === "boolean" ? parsed.cursorAura : true;
-  } catch {
-    return true;
-  }
-}
-
 export function CursorAura() {
-  const [enabled, setEnabled] = useState<boolean>(true);
+  const ringRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const glowRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const syncSetting = () => setEnabled(readCursorAuraEnabled());
-    syncSetting();
-    window.addEventListener("storage", syncSetting);
-    window.addEventListener("skillswap:settings-updated", syncSetting);
-    return () => {
-      window.removeEventListener("storage", syncSetting);
-      window.removeEventListener("skillswap:settings-updated", syncSetting);
-    };
-  }, []);
+    if (typeof window === "undefined") return;
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (isTouch || reduced) return;
 
-  useEffect(() => {
-    if (!enabled) return;
-
+    const ring = ringRef.current;
     const canvas = canvasRef.current;
-    const glow = glowRef.current;
-    if (!canvas || !glow) return;
+    if (!ring || !canvas) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -56,124 +33,120 @@ export function CursorAura() {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    let targetX = width / 2;
-    let targetY = height / 2;
-    let currentX = targetX;
-    let currentY = targetY;
-    let lastX = targetX;
-    let lastY = targetY;
-    let energy = 0.45;
+    const target = { x: width * 0.5, y: height * 0.35 };
+    const pos = { x: target.x, y: target.y };
+    const sparks: Spark[] = [];
+    let lastSparkTime = 0;
     let rafId = 0;
 
-    const sparks: Spark[] = [];
-    const hues = [258, 198, 160];
+    const palette = [
+      "rgba(248, 250, 252, 0.95)",
+      "rgba(148, 163, 184, 0.9)",
+      "rgba(56, 189, 248, 0.85)",
+      "rgba(52, 211, 153, 0.8)",
+    ];
 
-    const spawnSparks = (x: number, y: number, speed: number) => {
-      const count = Math.min(8, Math.max(2, Math.floor(speed / 10)));
-      for (let i = 0; i < count; i += 1) {
+    const spawnGlitter = (x: number, y: number, count: number) => {
+      for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const velocity = 0.5 + Math.random() * 2;
+        const speed = 0.4 + Math.random() * 1.9;
+        const maxLife = 22 + Math.random() * 24;
         sparks.push({
-          x: x + (Math.random() - 0.5) * 32,
-          y: y + (Math.random() - 0.5) * 32,
-          vx: Math.cos(angle) * velocity,
-          vy: Math.sin(angle) * velocity - 0.4,
-          life: 0,
-          maxLife: 30 + Math.random() * 26,
-          size: 1.6 + Math.random() * 2.6,
-          hue: hues[Math.floor(Math.random() * hues.length)],
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.35,
+          life: maxLife,
+          maxLife,
+          size: 1 + Math.random() * 2.2,
+          tint: palette[Math.floor(Math.random() * palette.length)],
         });
       }
-      if (sparks.length > 160) sparks.splice(0, sparks.length - 160);
+      if (sparks.length > 140) {
+        sparks.splice(0, sparks.length - 140);
+      }
     };
 
-    const handleResize = () => {
+    const onMove = (e: PointerEvent) => {
+      target.x = e.clientX;
+      target.y = e.clientY;
+      const now = performance.now();
+      if (now - lastSparkTime > 24) {
+        spawnGlitter(e.clientX, e.clientY, 2);
+        lastSparkTime = now;
+      }
+    };
+
+    const onDown = (e: PointerEvent) => {
+      spawnGlitter(e.clientX, e.clientY, 12);
+    };
+
+    const onResize = () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
     };
 
-    const handlePointerMove = (e: PointerEvent) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
-      const speed = Math.hypot(targetX - lastX, targetY - lastY);
-      lastX = targetX;
-      lastY = targetY;
-      energy = Math.min(1, energy + speed / 140);
-      spawnSparks(targetX, targetY, speed);
-    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("resize", onResize);
 
-    window.addEventListener("resize", handleResize);
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    const tick = () => {
+      pos.x += (target.x - pos.x) * 0.16;
+      pos.y += (target.y - pos.y) * 0.16;
 
-    const render = () => {
-      currentX += (targetX - currentX) * 0.16;
-      currentY += (targetY - currentY) * 0.16;
-      energy = Math.max(0.28, energy * 0.97);
-
-      const radius = 210 + energy * 170;
-      const alpha = 0.24 + energy * 0.28;
-
-      glow.style.transform = `translate3d(${currentX - radius}px, ${currentY - radius}px, 0)`;
-      glow.style.width = `${radius * 2}px`;
-      glow.style.height = `${radius * 2}px`;
-      glow.style.background = `radial-gradient(circle, rgba(124, 92, 255, ${alpha}) 0%, rgba(56, 189, 248, ${
-        alpha * 0.65
-      }) 40%, rgba(16, 185, 129, ${alpha * 0.25}) 62%, transparent 76%)`;
+      ring.style.transform = `translate3d(${pos.x - 22}px, ${pos.y - 22}px, 0)`;
 
       ctx.clearRect(0, 0, width, height);
 
-      for (let i = sparks.length - 1; i >= 0; i -= 1) {
+      for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
         s.x += s.vx;
         s.y += s.vy;
-        s.life += 1;
+        s.vx *= 0.96;
+        s.vy = s.vy * 0.96 + 0.02;
+        s.life -= 1;
 
-        if (s.life >= s.maxLife) {
+        if (s.life <= 0) {
           sparks.splice(i, 1);
           continue;
         }
 
-        const t = 1 - s.life / s.maxLife;
+        const alpha = s.life / s.maxLife;
         ctx.save();
-        ctx.globalAlpha = t * 0.95;
-        ctx.fillStyle = `hsla(${s.hue}, 98%, 76%, 1)`;
-        ctx.shadowColor = `hsla(${s.hue}, 98%, 70%, 1)`;
-        ctx.shadowBlur = 12;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = s.tint;
+        ctx.shadowColor = "rgba(226, 232, 240, 0.7)";
+        ctx.shadowBlur = 8;
 
-        ctx.beginPath();
-        ctx.moveTo(s.x, s.y - s.size * 1.9);
-        ctx.lineTo(s.x + s.size * 0.55, s.y - s.size * 0.55);
-        ctx.lineTo(s.x + s.size * 1.9, s.y);
-        ctx.lineTo(s.x + s.size * 0.55, s.y + s.size * 0.55);
-        ctx.lineTo(s.x, s.y + s.size * 1.9);
-        ctx.lineTo(s.x - s.size * 0.55, s.y + s.size * 0.55);
-        ctx.lineTo(s.x - s.size * 1.9, s.y);
-        ctx.lineTo(s.x - s.size * 0.55, s.y - s.size * 0.55);
-        ctx.closePath();
-        ctx.fill();
+        // Crisp 4-point diamond glitter
+        ctx.translate(s.x, s.y);
+        ctx.rotate(Math.PI / 4);
+        const r = s.size * (0.6 + alpha * 0.8);
+        ctx.fillRect(-r, -r * 0.35, r * 2, r * 0.7);
+        ctx.fillRect(-r * 0.35, -r, r * 0.7, r * 2);
         ctx.restore();
       }
 
-      rafId = window.requestAnimationFrame(render);
+      rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(render);
+    rafId = window.requestAnimationFrame(tick);
+
     return () => {
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", handleResize);
-      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("resize", onResize);
     };
-  }, [enabled]);
-
-  if (!enabled) return null;
+  }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden mix-blend-screen">
-      <div
-        ref={glowRef}
-        className="absolute left-0 top-0 rounded-full blur-2xl will-change-transform"
-      />
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40">
       <canvas ref={canvasRef} className="h-full w-full" />
+      <div
+        ref={ringRef}
+        className="fixed left-0 top-0 h-11 w-11 rounded-full border border-slate-200/35 bg-gradient-to-tr from-sky-400/10 via-white/10 to-transparent shadow-[0_0_28px_rgba(226,232,240,0.18)] backdrop-blur-[1px] transition-opacity duration-200"
+      />
     </div>
   );
 }

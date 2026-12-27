@@ -2,371 +2,91 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
-
-const navItems = [
-  { href: "/", label: "Explore Matches", badge: "AI", icon: "✦" },
-  { href: "/chat", label: "Chat Board", icon: "◈" },
-  { href: "/swaps", label: "Swap Requests", icon: "⇄" },
-  { href: "/portfolio", label: "My Portfolios", icon: "❖" },
-  { href: "/saved", label: "Saved Students", icon: "★" },
-  { href: "/profile", label: "My Profile", icon: "◉" },
-  { href: "/settings", label: "Settings", icon: "⚙" },
-];
 
 const TAGLINE = "Learn. Share. Grow Together.";
 
-const DEFAULT_NAME = "Guest Swapper";
-const DEFAULT_SUBTITLE = "Ready to swap skills";
-const UNREAD_KEY = "skillswap_unread_chat_v1";
-
-const PROFILE_KEYS = [
-  "skillswap_profile",
-  "skillswap_profile_v1",
-  "skillswap_user",
-  "profile_data",
-  "user_profile",
-  "displayName",
+const navItems = [
+  { label: "Explore Matches", href: "/", tag: "LIVE" },
+  { label: "Chat Board", href: "/chat", tag: "P2P" },
+  { label: "Swap Ledger", href: "/swaps", tag: "0% FEE" },
+  { label: "AI Matchmaker", href: "/ai", tag: "NEURAL" },
 ];
-
-type SidebarProfile = {
-  name: string;
-  subtitle: string;
-  avatarUrl?: string;
-};
-
-function getInitials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "GS";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
-function formatUnreadBadge(count: number): string | null {
-  if (count <= 0) return null;
-  if (count > 99) return "99+";
-  return String(count);
-}
-
-function readUnreadCount(): number {
-  if (typeof window === "undefined") return 0;
-  try {
-    const raw = window.localStorage.getItem(UNREAD_KEY);
-    const parsed = Number(raw);
-    return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function readSavedProfile(): SidebarProfile {
-  if (typeof window === "undefined") {
-    return { name: DEFAULT_NAME, subtitle: DEFAULT_SUBTITLE };
-  }
-
-  for (const key of PROFILE_KEYS) {
-    try {
-      const raw = window.localStorage.getItem(key);
-      if (!raw) continue;
-
-      if (raw.trim().startsWith("{")) {
-        const parsed = JSON.parse(raw) as Record<string, unknown>;
-        const rawName =
-          parsed.displayName ??
-          parsed.display_name ??
-          parsed.name ??
-          parsed.fullName ??
-          parsed.username;
-        const rawBio = parsed.bio ?? parsed.offeringSkill;
-        const rawAvatar =
-          parsed.avatarUrl ?? parsed.avatar_url ?? parsed.photoUrl ?? parsed.photo;
-
-        const name =
-          typeof rawName === "string" && rawName.trim()
-            ? rawName.trim()
-            : DEFAULT_NAME;
-        const subtitle =
-          typeof rawBio === "string" && rawBio.trim()
-            ? rawBio.trim()
-            : DEFAULT_SUBTITLE;
-        const avatarUrl =
-          typeof rawAvatar === "string" && rawAvatar.trim()
-            ? rawAvatar.trim()
-            : undefined;
-
-        return { name, subtitle, avatarUrl };
-      }
-
-      if (raw.trim()) {
-        return { name: raw.trim(), subtitle: DEFAULT_SUBTITLE };
-      }
-    } catch {
-      // Ignore malformed storage entries
-    }
-  }
-
-  return { name: DEFAULT_NAME, subtitle: DEFAULT_SUBTITLE };
-}
-
-function ProfileAvatar({
-  profile,
-  initials,
-  sizeClass,
-  broken,
-  onError,
-}: {
-  profile: SidebarProfile;
-  initials: string;
-  sizeClass: string;
-  broken: boolean;
-  onError: () => void;
-}) {
-  const showImage = Boolean(profile.avatarUrl) && !broken;
-
-  return (
-    <div
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#7c5cff]/30 to-[#38bdf8]/20 text-xs font-bold text-[#c4b5fd] ring-1 ring-white/10 ${sizeClass}`}
-    >
-      {showImage ? (
-        <img
-          src={profile.avatarUrl}
-          alt={profile.name}
-          onError={onError}
-          className="h-full w-full object-cover"
-        />
-      ) : (
-        initials
-      )}
-    </div>
-  );
-}
 
 export function Sidebar() {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [profile, setProfile] = useState<SidebarProfile>({
-    name: DEFAULT_NAME,
-    subtitle: DEFAULT_SUBTITLE,
-  });
-  const [avatarBroken, setAvatarBroken] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
-
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (pathname === "/chat") {
-      try {
-        window.localStorage.setItem(UNREAD_KEY, "0");
-        window.dispatchEvent(new Event("skillswap:chat-unread-updated"));
-      } catch {
-        // Ignore storage errors
-      }
-    }
-
-    const syncAll = () => {
-      const nextProfile = readSavedProfile();
-      setProfile(nextProfile);
-      setAvatarBroken(false);
-      setUnreadCount(pathname === "/chat" ? 0 : readUnreadCount());
-    };
-
-    syncAll();
-    window.addEventListener("storage", syncAll);
-    window.addEventListener("skillswap:profile-updated", syncAll);
-    window.addEventListener("skillswap:chat-unread-updated", syncAll);
-
-    return () => {
-      window.removeEventListener("storage", syncAll);
-      window.removeEventListener("skillswap:profile-updated", syncAll);
-      window.removeEventListener("skillswap:chat-unread-updated", syncAll);
-    };
-  }, [pathname]);
-
-  const initials = getInitials(profile.name);
-  const chatBadge = formatUnreadBadge(unreadCount);
-
-  const NavLinks = ({ onNavigate }: { onNavigate?: () => void }) => (
-    <nav className="space-y-1.5">
-      {navItems.map((item) => {
-        const active = pathname === item.href;
-        const badgeText = item.href === "/chat" ? chatBadge : item.badge;
-
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            className={`group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150 ${
-              active
-                ? "bg-gradient-to-r from-[#7c5cff] to-[#5e3df5] text-white shadow-[0_8px_24px_-6px_rgba(124,92,255,0.75)]"
-                : "text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)]"
-            }`}
-          >
-            <div className="flex items-center gap-2.5">
-              <span
-                className={`text-xs ${
-                  active
-                    ? "text-white"
-                    : "text-[#a78bfa]/75 group-hover:text-[#a78bfa]"
-                }`}
-              >
-                {item.icon}
-              </span>
-              <span>{item.label}</span>
-            </div>
-
-            {badgeText && (
-              <span
-                className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold tracking-wide ${
-                  active
-                    ? "bg-white/20 text-white"
-                    : "border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[#a78bfa]"
-                }`}
-              >
-                {badgeText}
-              </span>
-            )}
-          </Link>
-        );
-      })}
-    </nav>
-  );
 
   return (
-    <>
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)]/90 px-4 py-3 backdrop-blur-xl md:hidden">
-        <Link href="/" className="flex items-center gap-2.5">
-          <BrandLogo sizeClass="h-9 w-9" priorityLabel="SkillSwap Ai logo" />
-          <div className="flex flex-col">
-            <span className="text-sm font-bold leading-none tracking-tight">
-              SkillSwap Ai
-            </span>
-            <span className="mt-0.5 text-[10px] text-[var(--text-muted)]">
-              {TAGLINE}
-            </span>
-          </div>
-        </Link>
-
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-main)] active:scale-95"
-        >
-          <span>{mobileOpen ? "✕ Close" : "☰ Menu"}</span>
-        </button>
-      </div>
-
-      {mobileOpen && (
-        <div className="fixed inset-0 z-40 flex md:hidden">
-          <aside className="flex w-72 max-w-[85vw] flex-col justify-between overflow-y-auto border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4 shadow-2xl">
-            <div>
-              <div className="mb-6 flex items-center justify-between px-1">
-                <div className="flex items-center gap-2.5">
-                  <BrandLogo sizeClass="h-9 w-9" priorityLabel="SkillSwap Ai logo" />
-                  <span className="text-base font-bold tracking-tight">
-                    SkillSwap Ai
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-lg border border-[var(--border-subtle)] px-2 py-1 text-xs text-[var(--text-muted)]"
-                >
-                  ✕
-                </button>
-              </div>
-              <NavLinks onNavigate={() => setMobileOpen(false)} />
-            </div>
-
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3.5">
-              <div className="flex items-center gap-2.5">
-                <ProfileAvatar
-                  profile={profile}
-                  initials={initials}
-                  sizeClass="h-9 w-9"
-                  broken={avatarBroken}
-                  onError={() => setAvatarBroken(true)}
-                />
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-[var(--text-main)]">
-                    {profile.name}
-                  </p>
-                  <p className="truncate text-[11px] text-emerald-400">
-                    ● {profile.subtitle}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </aside>
-
-          <button
-            type="button"
-            aria-label="Close navigation"
-            className="flex-1 bg-black/70 backdrop-blur-xs"
-            onClick={() => setMobileOpen(false)}
-          />
-        </div>
-      )}
-
-      <aside className="hidden w-72 shrink-0 flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-5 md:flex">
-        <div>
-          <Link href="/" className="mb-8 flex items-center gap-3 px-1">
-            <BrandLogo sizeClass="h-11 w-11" priorityLabel="SkillSwap Ai logo" />
-            <div>
+    <aside className="flex w-full shrink-0 flex-col justify-between border-b border-slate-800/90 bg-[#060910] p-4 md:min-h-dvh md:w-72 md:border-b-0 md:border-r md:p-5">
+      <div className="space-y-6">
+        <div className="rounded-2xl border border-slate-800 bg-[#0a0f19] p-3.5">
+          <div className="flex items-center gap-3">
+            <BrandLogo sizeClass="h-11 w-11" priorityLabel="SkillSwap Ai" />
+            <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-base font-bold tracking-tight">
+                <span className="truncate text-sm font-extrabold tracking-tight text-white">
                   SkillSwap
                 </span>
-                <span className="rounded-md bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[#a78bfa]">
+                <span className="rounded border border-slate-600/70 bg-slate-800 px-1.5 py-0.5 font-mono text-[9px] font-bold text-slate-200">
                   AI
                 </span>
               </div>
-              <p className="text-[11px] text-[var(--text-muted)]">{TAGLINE}</p>
-            </div>
-          </Link>
-
-          <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]/70">
-            Command Deck
-          </p>
-          <NavLinks />
-        </div>
-
-        <div className="space-y-3">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-gradient-to-b from-[var(--bg-card)] to-[var(--bg-main)] p-4">
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="font-semibold text-[var(--text-muted)]">
-                AI Trust Score
-              </span>
-              <span className="font-bold text-emerald-400">99 / 100</span>
-            </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-              <div className="h-full w-[96%] rounded-full bg-gradient-to-r from-[#7c5cff] to-emerald-400" />
-            </div>
-
-            <div className="mt-4 flex items-center gap-3 border-t border-white/5 pt-3">
-              <ProfileAvatar
-                profile={profile}
-                initials={initials}
-                sizeClass="h-9 w-9"
-                broken={avatarBroken}
-                onError={() => setAvatarBroken(true)}
-              />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-[var(--text-main)]">
-                  {profile.name}
-                </p>
-                <p className="truncate text-[11px] text-emerald-400">
-                  ● {profile.subtitle}
-                </p>
-              </div>
+              <p className="truncate text-[11px] text-slate-400">{TAGLINE}</p>
             </div>
           </div>
         </div>
-      </aside>
-    </>
+
+        <div className="space-y-1.5">
+          <p className="px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">
+            Command Deck
+          </p>
+          <nav className="flex gap-1.5 overflow-x-auto md:flex-col">
+            {navItems.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`group flex shrink-0 items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
+                    active
+                      ? "border-slate-400/50 bg-gradient-to-r from-slate-200/15 to-slate-800/40 text-white shadow-[inset_2px_0_0_0_#f8fafc]"
+                      : "border-transparent text-slate-400 hover:border-slate-800 hover:bg-slate-900/70 hover:text-slate-100"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 font-mono text-[9px] ${
+                      active
+                        ? "bg-white text-slate-950"
+                        : "bg-slate-900 text-slate-500 group-hover:text-slate-300"
+                    }`}
+                  >
+                    {item.tag}
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
+
+      <div className="mt-6 hidden rounded-2xl border border-slate-800/90 bg-[#090e17] p-4 md:block">
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="font-mono uppercase tracking-wider text-slate-400">
+            Escrow Pool
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-mono text-emerald-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            SYNCED
+          </span>
+        </div>
+        <p className="mt-2 font-mono text-xl font-bold text-white">
+          1,420 <span className="text-xs font-normal text-slate-400">CR</span>
+        </p>
+        <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+          Zero-cash university barter enabled across 6 campuses.
+        </p>
+      </div>
+    </aside>
   );
 }
-
