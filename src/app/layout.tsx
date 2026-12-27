@@ -6,7 +6,7 @@ import { LaunchGate } from "@/components/LaunchGate";
 import { CursorAura } from "@/components/CursorAura";
 
 export const metadata: Metadata = {
-  title: "SkillSwap AI — Sovereign Skill Exchange",
+  title: "SkillSwap AI",
   description: "Learn. Share. Grow Together.",
 };
 
@@ -15,7 +15,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
-      <body className="bg-titanium-grid min-h-dvh w-full overflow-x-hidden text-[var(--text-main)] antialiased selection:bg-white/20">
+      <body className="bg-luxury-mesh min-h-dvh w-full overflow-x-hidden text-[var(--text-main)] antialiased selection:bg-sky-400/25">
         <LaunchGate />
         <CursorAura />
 
@@ -23,20 +23,20 @@ export default function RootLayout({
           <Sidebar />
 
           <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
-            <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-800/90 bg-[#04060a]/85 px-4 py-3 backdrop-blur-xl md:px-8">
-              <div className="flex items-center gap-3 overflow-x-auto">
-                <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300">
+            <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#06080d]/80 px-4 py-3 backdrop-blur-xl md:px-8">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  LIVE
+                  Live
                 </span>
-                <span className="hidden font-mono text-[11px] text-slate-400 lg:inline">
-                  FIGMA/NEXT +14% • ML/TS +21% • SEO/PY +9%
+                <span className="hidden text-xs text-slate-400 sm:inline">
+                  Learn. Share. Grow Together.
                 </span>
               </div>
 
-              <div className="flex shrink-0 items-center gap-3">
-                <span className="hidden rounded-lg border border-slate-800 bg-[#0a0f19] px-3 py-1 font-mono text-xs text-slate-200 sm:inline-flex">
-                  ⚡ 1,420 CR
+              <div className="flex items-center gap-3">
+                <span className="hidden rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-slate-200 sm:inline-flex">
+                  ⚡ 1,420 Credits
                 </span>
                 <ThemeToggle />
               </div>
