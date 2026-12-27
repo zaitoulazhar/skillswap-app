@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
 
-const STORAGE_KEY = "skillswap_splash_seen_v2";
+const STORAGE_KEY = "skillswap_splash_seen_v3";
 
 export function LaunchGate() {
   const [visible, setVisible] = useState(true);
@@ -51,14 +52,11 @@ export function LaunchGate() {
           : "scale-100 opacity-100"
       }`}
     >
-      <div className="pointer-events-none absolute h-80 w-80 rounded-full bg-[#7c5cff]/25 blur-3xl" />
+      <div className="pointer-events-none absolute h-80 w-80 rounded-full bg-[#38bdf8]/15 blur-3xl" />
 
       <div className="relative flex max-w-md flex-col items-center text-center">
-        <div className="relative flex h-28 w-28 items-center justify-center rounded-[2rem] border border-white/15 bg-gradient-to-br from-[#7c5cff] via-[#6344f5] to-[#38bdf8] shadow-[0_0_75px_-8px_rgba(124,92,255,0.9)]">
-          <span className="text-5xl font-black tracking-tighter text-white">
-            S
-          </span>
-          <span className="pointer-events-none absolute inset-0 rounded-[2rem] ring-1 ring-inset ring-white/30" />
+        <div className="relative rounded-[2rem] shadow-[0_0_75px_-8px_rgba(56,189,248,0.45)]">
+          <BrandLogo sizeClass="h-28 w-28" priorityLabel="SkillSwap Ai" />
         </div>
 
         <div className="mt-7 space-y-2">
@@ -66,12 +64,12 @@ export function LaunchGate() {
             SkillSwap Ai
           </h1>
           <p className="text-sm leading-relaxed text-[#8e9ab4]">
-            Neural peer-to-peer skill exchange for university builders.
+            Learn. Share. Grow Together.
           </p>
         </div>
 
         <div className="mt-6 h-1.5 w-44 overflow-hidden rounded-full bg-white/10">
-          <div className="splash-progress h-full w-full rounded-full bg-gradient-to-r from-[#7c5cff] via-[#a78bfa] to-emerald-400" />
+          <div className="splash-progress h-full w-full rounded-full bg-gradient-to-r from-[#38bdf8] via-[#818cf8] to-emerald-400" />
         </div>
       </div>
 
