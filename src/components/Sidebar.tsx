@@ -27,6 +27,12 @@ const PROFILE_KEYS = [
   "displayName",
 ];
 
+type SidebarProfile = {
+  name: string;
+  subtitle: string;
+  avatarUrl?: string;
+};
+
 function getInitials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "GS";
@@ -51,7 +57,7 @@ function readUnreadCount(): number {
   }
 }
 
-function readSavedProfile(): { name: string; subtitle: string } {
+function readSavedProfile(): SidebarProfile {
   if (typeof window === "undefined") {
     return { name: DEFAULT_NAME, subtitle: DEFAULT_SUBTITLE };
   }
@@ -70,6 +76,8 @@ function readSavedProfile(): { name: string; subtitle: string } {
           parsed.fullName ??
           parsed.username;
         const rawBio = parsed.bio ?? parsed.offeringSkill;
+        const rawAvatar =
+          parsed.avatarUrl ?? parsed.avatar_url ?? parsed.photoUrl ?? parsed.photo;
 
         const name =
           typeof rawName === "string" && rawName.trim()
@@ -79,8 +87,12 @@ function readSavedProfile(): { name: string; subtitle: string } {
           typeof rawBio === "string" && rawBio.trim()
             ? rawBio.trim()
             : DEFAULT_SUBTITLE;
+        const avatarUrl =
+          typeof rawAvatar === "string" && rawAvatar.trim()
+            ? rawAvatar.trim()
+            : undefined;
 
-        return { name, subtitle };
+        return { name, subtitle, avatarUrl };
       }
 
       if (raw.trim()) {
@@ -94,13 +106,47 @@ function readSavedProfile(): { name: string; subtitle: string } {
   return { name: DEFAULT_NAME, subtitle: DEFAULT_SUBTITLE };
 }
 
+function ProfileAvatar({
+  profile,
+  initials,
+  sizeClass,
+  broken,
+  onError,
+}: {
+  profile: SidebarProfile;
+  initials: string;
+  sizeClass: string;
+  broken: boolean;
+  onError: () => void;
+}) {
+  const showImage = Boolean(profile.avatarUrl) && !broken;
+
+  return (
+    <div
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#7c5cff]/30 to-[#38bdf8]/20 text-xs font-bold text-[#c4b5fd] ring-1 ring-white/10 ${sizeClass}`}
+    >
+      {showImage ? (
+        <img
+          src={profile.avatarUrl}
+          alt={profile.name}
+          onError={onError}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        initials
+      )}
+    </div>
+  );
+}
+
 export function Sidebar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [profile, setProfile] = useState({
+  const [profile, setProfile] = useState<SidebarProfile>({
     name: DEFAULT_NAME,
     subtitle: DEFAULT_SUBTITLE,
   });
+  const [avatarBroken, setAvatarBroken] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
@@ -118,7 +164,9 @@ export function Sidebar() {
     }
 
     const syncAll = () => {
-      setProfile(readSavedProfile());
+      const nextProfile = readSavedProfile();
+      setProfile(nextProfile);
+      setAvatarBroken(false);
       setUnreadCount(pathname === "/chat" ? 0 : readUnreadCount());
     };
 
@@ -232,9 +280,13 @@ export function Sidebar() {
 
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-bold text-[#a78bfa]">
-                  {initials}
-                </div>
+                <ProfileAvatar
+                  profile={profile}
+                  initials={initials}
+                  sizeClass="h-9 w-9"
+                  broken={avatarBroken}
+                  onError={() => setAvatarBroken(true)}
+                />
                 <div className="min-w-0">
                   <p className="truncate text-xs font-semibold text-[var(--text-main)]">
                     {profile.name}
@@ -290,9 +342,13 @@ export function Sidebar() {
             </div>
 
             <div className="mt-4 flex items-center gap-3 border-t border-white/5 pt-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7c5cff]/30 to-[#38bdf8]/20 text-xs font-bold text-[#c4b5fd] ring-1 ring-white/10">
-                {initials}
-              </div>
+              <ProfileAvatar
+                profile={profile}
+                initials={initials}
+                sizeClass="h-9 w-9"
+                broken={avatarBroken}
+                onError={() => setAvatarBroken(true)}
+              />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-semibold text-[var(--text-main)]">
                   {profile.name}
