@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 export type DirectChatPeer = {
   id: string;
@@ -37,6 +37,7 @@ function formatNow() {
 export function DirectChatModal({ peer, onClose }: DirectChatModalProps) {
   const [messages, setMessages] = useState<DirectMessage[]>([]);
   const [draft, setDraft] = useState("");
+  const endRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!peer) return;
@@ -58,6 +59,19 @@ export function DirectChatModal({ peer, onClose }: DirectChatModalProps) {
       setMessages([]);
     }
   }, [peer]);
+
+  useEffect(() => {
+    if (!peer) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [peer, onClose]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length, peer]);
 
   if (!peer) return null;
 
@@ -93,22 +107,22 @@ export function DirectChatModal({ peer, onClose }: DirectChatModalProps) {
     >
       <aside
         aria-label={`Direct messages with ${peer.name}`}
-        className="aurora-card flex h-full w-full max-w-md flex-col border-y-0 border-r-0 border-l border-purple-400/40 rounded-none sm:rounded-l-3xl"
+        className="aurora-card flex h-dvh w-full max-w-md flex-col rounded-none border-y-0 border-r-0 border-l border-purple-400/40 pb-[env(safe-area-inset-bottom)] sm:rounded-l-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-purple-400/40 bg-purple-500/20 text-xs font-extrabold text-purple-100">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-purple-400/40 bg-purple-500/20 text-xs font-extrabold text-purple-100">
               {peer.initials}
               {peer.online && (
                 <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-card)] bg-emerald-400" />
               )}
             </div>
-            <div>
-              <h2 className="text-sm font-bold text-[var(--text-main)]">
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-bold text-[var(--text-main)]">
                 {peer.name}
               </h2>
-              <p className="text-[11px] text-[var(--text-muted)]">
+              <p className="truncate text-[11px] text-[var(--text-muted)]">
                 {peer.university} • {peer.offers} ⇄ {peer.wants}
               </p>
             </div>
@@ -124,7 +138,7 @@ export function DirectChatModal({ peer, onClose }: DirectChatModalProps) {
           </button>
         </div>
 
-        <div className="flex-1 space-y-2.5 overflow-y-auto px-5 py-4">
+        <div className="flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-5 py-4">
           {messages.map((m) => {
             const isMe = m.sender === "me";
             return (
@@ -133,7 +147,7 @@ export function DirectChatModal({ peer, onClose }: DirectChatModalProps) {
                 className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`max-w-[84%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${
+                  className={`max-w-[84%] break-words rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${
                     isMe
                       ? "btn-aurora-primary bg-gradient-to-r from-purple-500 to-sky-400 font-semibold text-slate-950"
                       : "border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)]"
@@ -147,6 +161,7 @@ export function DirectChatModal({ peer, onClose }: DirectChatModalProps) {
               </div>
             );
           })}
+          <div ref={endRef} />
         </div>
 
         <form
@@ -158,11 +173,11 @@ export function DirectChatModal({ peer, onClose }: DirectChatModalProps) {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={`${peer.name} ko DM likhein...`}
-            className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-4 py-2.5 text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-purple-400 focus:outline-none"
+            className="min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-4 py-2.5 text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-purple-400 focus:outline-none"
           />
           <button
             type="submit"
-            className="btn-aurora-primary rounded-xl bg-gradient-to-r from-purple-500 to-sky-400 px-5 py-2.5 text-xs font-bold text-slate-950 transition hover:brightness-105"
+            className="btn-aurora-primary shrink-0 rounded-xl bg-gradient-to-r from-purple-500 to-sky-400 px-5 py-2.5 text-xs font-bold text-slate-950 transition hover:brightness-105"
           >
             Send
           </button>

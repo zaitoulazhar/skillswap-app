@@ -1,75 +1,46 @@
 @import "tailwindcss";
 
-:root,
-html[data-theme="dark"] {
-  --bg-main: #06060c;
-  --bg-card: #0d0f1a;
-  --bg-elevated: #141829;
+:root {
+  --bg-main: #090b12;
+  --bg-card: #101422;
+  --bg-elevated: #171d30;
+  --text-main: #f5f7ff;
+  --text-muted: #9aa4c7;
   --border-subtle: rgba(168, 85, 247, 0.22);
-  --text-main: #f5f3ff;
-  --text-muted: #a5a3bd;
-  --accent: #a855f7;
-  --accent-aurora: #38bdf8;
+  --border-strong: rgba(56, 189, 248, 0.48);
 }
 
-html[data-theme="light"] {
-  --bg-main: #f5f4fa;
+html[data-theme="light"],
+.light {
+  --bg-main: #f4f6fc;
   --bg-card: #ffffff;
-  --bg-elevated: #ebe8f5;
-  --border-subtle: rgba(88, 28, 135, 0.14);
-  --text-main: #110e24;
-  --text-muted: #524f6e;
-  --accent: #7c3aed;
-  --accent-aurora: #0284c7;
+  --bg-elevated: #eef2fb;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --border-subtle: rgba(109, 40, 217, 0.18);
+  --border-strong: rgba(2, 132, 199, 0.42);
 }
 
 html,
 body {
   background-color: var(--bg-main);
   color: var(--text-main);
-  accent-color: var(--accent);
+  overflow-x: hidden;
 }
 
 .bg-obsidian-aurora {
-  background-color: var(--bg-main);
-  background-image:
-    radial-gradient(1100px circle at 12% -14%, rgba(124, 58, 237, 0.24), transparent 50%),
-    radial-gradient(900px circle at 88% 4%, rgba(56, 189, 248, 0.16), transparent 46%),
-    radial-gradient(750px circle at 50% 110%, rgba(192, 132, 252, 0.12), transparent 55%);
+  background:
+    radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.18), transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.14), transparent 42%),
+    var(--bg-main);
 }
 
 .aurora-card {
-  position: relative;
-  background: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.05) 0%,
-    rgba(13, 15, 26, 0.94) 50%,
-    rgba(6, 6, 12, 0.98) 100%
-  );
+  background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
-    0 24px 60px -32px rgba(0, 0, 0, 0.92);
+  box-shadow: 0 14px 40px -20px rgba(15, 23, 42, 0.65);
 }
 
-html[data-theme="light"] .aurora-card {
-  background: linear-gradient(165deg, #ffffff 0%, #faf8ff 100%);
-  box-shadow: 0 18px 42px -28px rgba(49, 16, 102, 0.16);
-}
-
-input[type="checkbox"]:checked,
-input[type="radio"]:checked {
-  background-color: var(--accent) !important;
-  border-color: var(--accent) !important;
-}
-
-input:focus,
-textarea:focus,
-select:focus {
-  outline: none !important;
-  border-color: var(--accent) !important;
-  box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.24) !important;
-}
 .btn-aurora-primary {
   background-image: linear-gradient(to right, #a855f7, #38bdf8) !important;
   color: #020617 !important;

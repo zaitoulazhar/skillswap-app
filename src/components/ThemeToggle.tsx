@@ -4,39 +4,30 @@ import { useEffect, useState } from "react";
 
 type ThemeMode = "dark" | "light";
 
-const STORAGE_KEY = "skillswap_settings_v1";
+const THEME_STORAGE_KEY = "skillswap_theme_v1";
 
-function readTheme(): ThemeMode {
-  if (typeof window === "undefined") return "dark";
+function readInitialTheme(): ThemeMode {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as { theme?: string };
-      if (parsed.theme === "light" || parsed.theme === "dark") {
-        return parsed.theme;
-      }
-    }
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+    const attr = document.documentElement.getAttribute("data-theme");
+    if (attr === "light" || attr === "dark") return attr;
   } catch {
     // Ignore storage read errors
   }
-  const attr = document.documentElement.dataset.theme;
-  return attr === "light" ? "light" : "dark";
+  return "dark";
 }
 
 function applyTheme(mode: ThemeMode) {
   const root = document.documentElement;
-  root.dataset.theme = mode;
-  root.classList.toggle("dark", mode === "dark");
+  root.setAttribute("data-theme", mode);
   root.classList.toggle("light", mode === "light");
-
+  root.classList.toggle("dark", mode === "dark");
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ ...parsed, theme: mode })
+    window.localStorage.setItem(THEME_STORAGE_KEY, mode);
+    window.dispatchEvent(
+      new CustomEvent("skillswap:theme-updated", { detail: { theme: mode } })
     );
-    window.dispatchEvent(new Event("skillswap:settings-updated"));
   } catch {
     // Ignore storage write errors
   }
@@ -44,35 +35,32 @@ function applyTheme(mode: ThemeMode) {
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<ThemeMode>("dark");
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const current = readTheme();
-    setTheme(current);
-    applyTheme(current);
-
-    const onSync = () => setTheme(readTheme());
-    window.addEventListener("storage", onSync);
-    window.addEventListener("skillswap:settings-updated", onSync);
-    return () => {
-      window.removeEventListener("storage", onSync);
-      window.removeEventListener("skillswap:settings-updated", onSync);
-    };
+    const initial = readInitialTheme();
+    setTheme(initial);
+    applyTheme(initial);
+    setMounted(true);
   }, []);
 
-  const toggle = () => {
+  const handleToggle = () => {
     const next: ThemeMode = theme === "dark" ? "light" : "dark";
     setTheme(next);
     applyTheme(next);
   };
 
+  const isLight = mounted && theme === "light";
+
   return (
     <button
       type="button"
-      onClick={toggle}
-      aria-label="Toggle light or dark theme"
-      className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-sm text-[var(--text-main)] transition hover:border-[var(--accent)]"
+      onClick={handleToggle}
+      aria-label={isLight ? "Switch to dark theme" : "Switch to light theme"}
+      className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-main)] transition hover:border-purple-400/50"
     >
-      {theme === "dark" ? "☀" : "☾"}
+      <span className="text-sky-300">{isLight ? "☾" : "☀"}</span>
+      <span>{isLight ? "Dark" : "Light"}</span>
     </button>
   );
 }

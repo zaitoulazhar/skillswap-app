@@ -30,7 +30,7 @@ export function LaunchGate() {
     >
       <div className="aurora-card flex flex-col items-center gap-4 rounded-3xl border border-purple-400/40 px-10 py-8 text-center">
         <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-purple-400/45 bg-purple-500/15 shadow-[0_0_40px_rgba(168,85,247,0.35)]">
-          <BrandLogo sizeClass="h-12 w-12" priorityLabel="SkillSwap Ai" />
+          <BrandLogo sizeClass="h-12 w-12" priorityLabel="SkillSwap AI" />
         </div>
 
         <div className="space-y-1">
