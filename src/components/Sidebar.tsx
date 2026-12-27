@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const navItems = [
   { href: "/", label: "Explore Matches", badge: "AI", icon: "✦" },
@@ -14,7 +15,6 @@ const navItems = [
   { href: "/settings", label: "Settings", icon: "⚙" },
 ];
 
-const LOGO_SRC = "/skillswap-logo.jfif";
 const TAGLINE = "Learn. Share. Grow Together.";
 
 const DEFAULT_NAME = "Guest Swapper";
@@ -107,27 +107,6 @@ function readSavedProfile(): SidebarProfile {
   }
 
   return { name: DEFAULT_NAME, subtitle: DEFAULT_SUBTITLE };
-}
-
-function BrandLogo({ sizeClass }: { sizeClass: string }) {
-  const [failed, setFailed] = useState(false);
-
-  return (
-    <div
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-[#09131d] shadow-md ${sizeClass}`}
-    >
-      {!failed ? (
-        <img
-          src={LOGO_SRC}
-          alt="SkillSwap Ai logo"
-          onError={() => setFailed(true)}
-          className="h-full w-full object-cover"
-        />
-      ) : (
-        <span className="text-xs font-black text-white">S</span>
-      )}
-    </div>
-  );
 }
 
 function ProfileAvatar({
@@ -260,7 +239,7 @@ export function Sidebar() {
     <>
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)]/90 px-4 py-3 backdrop-blur-xl md:hidden">
         <Link href="/" className="flex items-center gap-2.5">
-          <BrandLogo sizeClass="h-8 w-8" />
+          <BrandLogo sizeClass="h-9 w-9" priorityLabel="SkillSwap Ai logo" />
           <div className="flex flex-col">
             <span className="text-sm font-bold leading-none tracking-tight">
               SkillSwap Ai
@@ -286,7 +265,7 @@ export function Sidebar() {
             <div>
               <div className="mb-6 flex items-center justify-between px-1">
                 <div className="flex items-center gap-2.5">
-                  <BrandLogo sizeClass="h-8 w-8" />
+                  <BrandLogo sizeClass="h-9 w-9" priorityLabel="SkillSwap Ai logo" />
                   <span className="text-base font-bold tracking-tight">
                     SkillSwap Ai
                   </span>
@@ -335,7 +314,7 @@ export function Sidebar() {
       <aside className="hidden w-72 shrink-0 flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-5 md:flex">
         <div>
           <Link href="/" className="mb-8 flex items-center gap-3 px-1">
-            <BrandLogo sizeClass="h-10 w-10" />
+            <BrandLogo sizeClass="h-11 w-11" priorityLabel="SkillSwap Ai logo" />
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-base font-bold tracking-tight">
@@ -390,3 +369,4 @@ export function Sidebar() {
     </>
   );
 }
+
