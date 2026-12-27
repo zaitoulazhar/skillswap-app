@@ -121,7 +121,7 @@ export default function ChatBoardPage() {
   };
 
   const appendVoiceMessage = (audioUrl?: string, durationSec = 4) => {
-    const spoken = draft.trim() || "Voice note sent on Chat Board.";
+    const spoken = draft.trim() || "Voice note Chat Board par irsal kiya gaya hai.";
     const item: BoardMessage = {
       id: `${Date.now()}`,
       sender: "me",
@@ -258,7 +258,7 @@ export default function ChatBoardPage() {
         <div>
           <h1 className="text-lg font-bold text-[var(--text-main)]">Chat Board</h1>
           <p className="text-xs text-[var(--text-muted)]">
-            Voice note, text, edit/delete aur clear all chats yahin kaam karte hain.
+            Voice note, text, edit/delete aur clear all chats yahin manage karein.
           </p>
         </div>
 
@@ -278,7 +278,7 @@ export default function ChatBoardPage() {
       >
         {messages.length === 0 ? (
           <div className="flex h-full items-center justify-center text-center text-sm text-[var(--text-muted)]">
-            Chat Board bilkul khaali hai. Naya message ya voice note bhejo.
+            Chat Board is waqt bilkul saaf hai. Naya paigham ya voice note irsal karein.
           </div>
         ) : (
           messages.map((m) => {
@@ -412,8 +412,8 @@ export default function ChatBoardPage() {
           onChange={(e) => setDraft(e.target.value)}
           placeholder={
             recording
-              ? `Recording... ${recordSeconds}s (tap mic to send)`
-              : "Naya message likho..."
+              ? `Recording... ${recordSeconds}s (irsal ke liye mic dabayein)`
+              : "Naya paigham likhein..."
           }
           className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-[#7c5cff] focus:outline-none"
         />

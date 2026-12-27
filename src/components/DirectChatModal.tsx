@@ -82,7 +82,7 @@ export function DirectChatModal({
       {
         id: `init-${peer.id}`,
         sender: "peer",
-        text: `Hey! Saw we match on ${peer.offers} ⇄ ${peer.wants}. Want to plan a quick swap?`,
+        text: `Assalam-o-Alaikum! Hamara match ${peer.offers} ⇄ ${peer.wants} par bana hai. Kya aap swap ka waqt tay karna chahenge?`,
         time: "Now",
       },
     ];
@@ -143,7 +143,7 @@ export function DirectChatModal({
 
   const appendVoiceMessage = (audioUrl?: string, durationSec = 4) => {
     const spoken =
-      draft.trim() || "Voice note sent for skill swap discussion.";
+      draft.trim() || "Voice note skill swap ki guftagu ke liye irsal kiya gaya hai.";
     const newMsg: ChatMessage = {
       id: `${Date.now()}`,
       sender: "me",
@@ -338,7 +338,7 @@ export function DirectChatModal({
         >
           {messages.length === 0 ? (
             <div className="flex h-full items-center justify-center text-center text-xs text-[var(--text-muted)]">
-              Chat clear hai. Naya message ya voice note bhej kar swap shuru karo.
+              Guftagu saaf kar di gayi hai. Naya paigham ya voice note irsal karein.
             </div>
           ) : (
             messages.map((m) => {
@@ -473,8 +473,8 @@ export function DirectChatModal({
               onChange={(e) => setDraft(e.target.value)}
               placeholder={
                 recording
-                  ? `Recording... ${recordSeconds}s (tap mic to send)`
-                  : `Message ${peer.name.split(" ")[0]} privately...`
+                  ? `Recording... ${recordSeconds}s (irsal ke liye mic dabayein)`
+                  : `${peer.name.split(" ")[0]} ko niji paigham likhein...`
               }
               className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-[#7c5cff] focus:outline-none"
             />

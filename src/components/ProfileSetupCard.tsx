@@ -75,7 +75,7 @@ export function ProfileSetupCard() {
           Student Profile &amp; Swap Arrangement
         </h2>
         <p className="text-sm text-[var(--text-muted)]">
-          Apna naam, bio, skills aur swap arrangement yahan set karo.
+          Apna naam, bio, skills aur swap arrangement yahan mukammal karein.
         </p>
       </div>
 
@@ -87,7 +87,7 @@ export function ProfileSetupCard() {
           type="text"
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
-          placeholder="Apna naam likho (e.g. Zaitoul Azhar)"
+          placeholder="Apna naam likhein (maslan Zaitool Azhar)"
           className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
         />
       </div>
@@ -100,20 +100,20 @@ export function ProfileSetupCard() {
           rows={3}
           value={bio}
           onChange={(e) => setBio(e.target.value)}
-          placeholder="Apne baare mein likho (e.g. Graphic Designer, Canva & Blogs)"
+          placeholder="Apne mutalliq likhein (maslan Graphic Designer, Canva aur Blogs)"
           className="w-full resize-y rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
         />
       </div>
 
       <div className="space-y-1.5">
         <label className="block text-sm font-medium text-[var(--text-main)]">
-          Skills (comma se alag karo)
+          Skills (comma se alag likhein)
         </label>
         <input
           type="text"
           value={skills}
           onChange={(e) => setSkills(e.target.value)}
-          placeholder="e.g. Canva Design, Blog Writing, Video Editing"
+          placeholder="maslan Canva Design, Blog Writing, Video Editing"
           className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
         />
       </div>
@@ -127,7 +127,7 @@ export function ProfileSetupCard() {
             type="text"
             value={offeringSkill}
             onChange={(e) => setOfferingSkill(e.target.value)}
-            placeholder="Jo skill tum de sakte ho"
+            placeholder="Jo skill aap faraham kar sakte hain"
             className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
           />
         </div>
@@ -140,7 +140,7 @@ export function ProfileSetupCard() {
             type="text"
             value={lookingForSkill}
             onChange={(e) => setLookingForSkill(e.target.value)}
-            placeholder="Jo skill tum chahte ho"
+            placeholder="Jo skill aap seekhna chahte hain"
             className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
           />
         </div>
@@ -153,7 +153,7 @@ export function ProfileSetupCard() {
             type="text"
             value={availability}
             onChange={(e) => setAvailability(e.target.value)}
-            placeholder="e.g. Weekends / Evening"
+            placeholder="maslan Weekends / Evening"
             className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
           />
         </div>
@@ -162,7 +162,7 @@ export function ProfileSetupCard() {
       <div className="flex items-center justify-end gap-3 pt-1">
         {saved && (
           <span className="text-sm font-medium text-[var(--accent)]">
-            Profile save ho gayi.
+            Profile mehfooz ho gayi hai.
           </span>
         )}
         <button
