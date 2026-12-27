@@ -1,168 +1,125 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { createClient } from "@supabase/supabase-js";
+import { useEffect, useState, type FormEvent } from "react";
 
-type SavedStudent = {
+type SavedEntry = {
   id: string;
-  name: string;
-  headline: string;
-  skills: string[];
-  match_score: number;
+  label: string;
+  tag: string;
 };
 
-const STORAGE_KEY = "skillswap_saved_students_v1";
-
-const DEFAULT_STUDENTS: SavedStudent[] = [
-  {
-    id: "s-1",
-    name: "Ayesha Siddiqui",
-    headline: "Content Writer & Research Specialist",
-    skills: ["Blogs", "Captions", "SEO"],
-    match_score: 86,
-  },
-  {
-    id: "s-2",
-    name: "Bilal Ahmed",
-    headline: "Frontend & Tailwind Builder",
-    skills: ["Next.js", "TypeScript", "UI"],
-    match_score: 91,
-  },
-];
-
-function getSupabaseClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key);
-}
+const SAVED_KEY = "skillswap_saved_v1";
 
 export default function SavedPage() {
-  const [students, setStudents] = useState<SavedStudent[]>(DEFAULT_STUDENTS);
-  const [query, setQuery] = useState("");
+  const [entries, setEntries] = useState<SavedEntry[]>([]);
+  const [label, setLabel] = useState("");
+  const [tag, setTag] = useState("");
 
   useEffect(() => {
-    let active = true;
-    async function load() {
-      const supabase = getSupabaseClient();
-      if (supabase) {
-        const { data, error } = await supabase.from("saved_students").select("*");
-        if (active && !error && data && data.length > 0) {
-          setStudents(data as SavedStudent[]);
-          return;
-        }
+    try {
+      const raw = window.localStorage.getItem(SAVED_KEY);
+      if (raw) {
+        setEntries(JSON.parse(raw) as SavedEntry[]);
       }
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (active && raw) setStudents(JSON.parse(raw) as SavedStudent[]);
-      } catch {
-        // ignore
-      }
+    } catch {
+      // Ignore storage read errors
     }
-    load();
-    return () => {
-      active = false;
-    };
   }, []);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return students;
-    return students.filter(
-      (s) =>
-        s.name.toLowerCase().includes(q) ||
-        s.headline.toLowerCase().includes(q) ||
-        s.skills.some((k) => k.toLowerCase().includes(q))
-    );
-  }, [students, query]);
-
-  async function removeStudent(id: string) {
-    const next = students.filter((s) => s.id !== id);
-    setStudents(next);
+  const persist = (next: SavedEntry[]) => {
+    setEntries(next);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      window.localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+      window.dispatchEvent(new Event("skillswap:saved-updated"));
     } catch {
-      // ignore
+      // Ignore storage write errors
     }
-    const supabase = getSupabaseClient();
-    if (supabase) {
-      await supabase.from("saved_students").delete().eq("id", id);
-    }
-  }
+  };
+
+  const handleAdd = (e: FormEvent) => {
+    e.preventDefault();
+    const clean = label.trim();
+    if (!clean) return;
+
+    const nextEntry: SavedEntry = {
+      id: `saved-${Date.now()}`,
+      label: clean,
+      tag: tag.trim() || "Match",
+    };
+
+    persist([nextEntry, ...entries]);
+    setLabel("");
+    setTag("");
+  };
+
+  const handleDelete = (id: string) => {
+    persist(entries.filter((entry) => entry.id !== id));
+  };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] p-6">
-      <div className="max-w-5xl mx-auto space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
-          <div>
-            <h1 className="text-2xl font-bold text-[var(--text-main)]">Saved Students</h1>
-            <p className="text-sm text-[var(--text-muted)]">
-              Bookmark kiye gaye students jinke saath swap karna hai.
-            </p>
-          </div>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <section className="aurora-card rounded-3xl p-6 md:p-8">
+        <h1 className="text-2xl font-extrabold text-[var(--text-main)]">
+          Saved
+        </h1>
+        <p className="mt-1 text-sm text-[var(--text-muted)]">
+          Pasandida peers, skills ya swap notes ko yahan bookmark karke rakhein.
+        </p>
+
+        <form onSubmit={handleAdd} className="mt-5 flex flex-col gap-3 sm:flex-row">
           <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search name or skill..."
-            className="w-64 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)]"
+            type="text"
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            placeholder="Naam, skill ya note add karein..."
+            className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)]"
           />
+          <input
+            type="text"
+            value={tag}
+            onChange={(e) => setTag(e.target.value)}
+            placeholder="Tag (e.g. Figma)"
+            className="sm:w-44 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)]"
+          />
+          <button
+            type="submit"
+            className="btn-aurora-primary rounded-xl bg-gradient-to-r from-purple-500 to-sky-400 px-5 py-2.5 text-xs font-bold text-slate-950 transition hover:brightness-105"
+          >
+            Add
+          </button>
+        </form>
+      </section>
+
+      {entries.length === 0 ? (
+        <div className="aurora-card rounded-2xl p-8 text-center text-sm text-[var(--text-muted)]">
+          Saved list abhi khali hai. Upar se koi item add karein.
         </div>
-
-        {filtered.length === 0 ? (
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 text-sm text-[var(--text-muted)]">
-            Koi saved student nahi mila.
-          </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {filtered.map((student) => (
-              <div
-                key={student.id}
-                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 space-y-4"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h2 className="font-semibold text-lg text-[var(--text-main)]">
-                      {student.name}
-                    </h2>
-                    <p className="text-sm text-[var(--text-muted)]">{student.headline}</p>
-                  </div>
-                  <span className="rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/12 px-2.5 py-0.5 text-xs font-medium text-[var(--accent)]">
-                    {student.match_score}% Match
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {student.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-muted)]"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex gap-2">
-                  <Link
-                    href="/swaps"
-                    className="rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-sm font-semibold text-white transition hover:opacity-90"
-                  >
-                    Request Swap
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => removeStudent(student.id)}
-                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-1.5 text-sm font-medium text-[var(--text-main)] transition hover:border-[var(--accent)]"
-                  >
-                    Remove
-                  </button>
-                </div>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {entries.map((entry) => (
+            <div
+              key={entry.id}
+              className="aurora-card flex items-center justify-between gap-3 rounded-2xl p-4"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-[var(--text-main)]">
+                  {entry.label}
+                </p>
+                <span className="mt-1 inline-block rounded-md border border-sky-400/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
+                  {entry.tag}
+                </span>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+              <button
+                type="button"
+                onClick={() => handleDelete(entry.id)}
+                className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
+              >
+                Delete
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

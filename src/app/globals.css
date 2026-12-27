@@ -70,3 +70,8 @@ select:focus {
   border-color: var(--accent) !important;
   box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.24) !important;
 }
+.btn-aurora-primary {
+  background-image: linear-gradient(to right, #a855f7, #38bdf8) !important;
+  color: #020617 !important;
+  border-color: transparent !important;
+}

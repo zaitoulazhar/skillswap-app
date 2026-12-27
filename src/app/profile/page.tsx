@@ -4,20 +4,49 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 
 const PROFILE_KEY = "skillswap_profile_v1";
 
+const SKILL_OPTIONS = [
+  "Figma & UI/UX",
+  "Next.js & React",
+  "TypeScript",
+  "Node.js & APIs",
+  "Python & AI/ML",
+  "Flutter / Mobile",
+  "Video Editing",
+  "SEO & Copywriting",
+  "Others",
+] as const;
+
 type ProfileData = {
   name: string;
+  offeringSkill: string;
+  offeringCustom: string;
+  seekingSkill: string;
+  seekingCustom: string;
   skill: string;
   bio: string;
   avatarUrl?: string;
 };
 
+const DEFAULT_PROFILE: ProfileData = {
+  name: "My Profile",
+  offeringSkill: "Next.js & React",
+  offeringCustom: "",
+  seekingSkill: "Figma & UI/UX",
+  seekingCustom: "",
+  skill: "Next.js & React",
+  bio: "Building & swapping skills.",
+  avatarUrl: "",
+};
+
+function resolveSkill(option: string, custom: string, fallback: string) {
+  if (option === "Others") {
+    return custom.trim() || fallback;
+  }
+  return option.trim() || fallback;
+}
+
 export default function ProfilePage() {
-  const [form, setForm] = useState<ProfileData>({
-    name: "My Profile",
-    skill: "Next.js & AI",
-    bio: "Building & swapping skills.",
-    avatarUrl: "",
-  });
+  const [form, setForm] = useState<ProfileData>(DEFAULT_PROFILE);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -25,10 +54,21 @@ export default function ProfilePage() {
       const raw = window.localStorage.getItem(PROFILE_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw) as Partial<ProfileData>;
+
+      const existingOffering = parsed.offeringSkill || parsed.skill || "Next.js & React";
+      const isKnownOffering = (SKILL_OPTIONS as readonly string[]).includes(existingOffering);
+
+      const existingSeeking = parsed.seekingSkill || "Figma & UI/UX";
+      const isKnownSeeking = (SKILL_OPTIONS as readonly string[]).includes(existingSeeking);
+
       setForm({
-        name: parsed.name ?? "My Profile",
-        skill: parsed.skill ?? "Next.js & AI",
-        bio: parsed.bio ?? "Building & swapping skills.",
+        name: parsed.name ?? DEFAULT_PROFILE.name,
+        offeringSkill: isKnownOffering ? existingOffering : "Others",
+        offeringCustom: isKnownOffering ? (parsed.offeringCustom ?? "") : existingOffering,
+        seekingSkill: isKnownSeeking ? existingSeeking : "Others",
+        seekingCustom: isKnownSeeking ? (parsed.seekingCustom ?? "") : existingSeeking,
+        skill: parsed.skill ?? (isKnownOffering ? existingOffering : DEFAULT_PROFILE.skill),
+        bio: parsed.bio ?? DEFAULT_PROFILE.bio,
         avatarUrl: parsed.avatarUrl ?? "",
       });
     } catch {
@@ -49,9 +89,25 @@ export default function ProfilePage() {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+
+    const finalOffering = resolveSkill(
+      form.offeringSkill,
+      form.offeringCustom,
+      "Next.js & React"
+    );
+    const finalSeeking = resolveSkill(
+      form.seekingSkill,
+      form.seekingCustom,
+      "Figma & UI/UX"
+    );
+
     const clean: ProfileData = {
       name: form.name.trim() || "My Profile",
-      skill: form.skill.trim() || "Next.js & AI",
+      offeringSkill: form.offeringSkill,
+      offeringCustom: form.offeringCustom.trim(),
+      seekingSkill: form.seekingSkill,
+      seekingCustom: form.seekingCustom.trim(),
+      skill: finalOffering,
       bio: form.bio.trim() || "Building & swapping skills.",
       avatarUrl: form.avatarUrl || "",
     };
@@ -70,13 +126,17 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <form onSubmit={handleSubmit} className="aurora-card space-y-5 rounded-3xl p-6 md:p-8">
+      <form
+        onSubmit={handleSubmit}
+        className="aurora-card space-y-5 rounded-3xl p-6 md:p-8"
+      >
         <div>
           <h1 className="text-2xl font-extrabold text-[var(--text-main)]">
             Profile &amp; DP
           </h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Yahan se apna naam, skill, bio aur DP update karein — sidebar mein turant sync hoga.
+            Apni offering aur seeking skills select karein — list mein na ho to Others
+            chun kar khud likh dein.
           </p>
         </div>
 
@@ -115,16 +175,66 @@ export default function ProfilePage() {
           />
         </div>
 
-        <div className="space-y-2">
-          <label className="text-xs font-semibold text-[var(--text-muted)]">
-            Primary Skill
-          </label>
-          <input
-            type="text"
-            value={form.skill}
-            onChange={(e) => setForm((p) => ({ ...p, skill: e.target.value }))}
-            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm text-[var(--text-main)]"
-          />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-[var(--text-muted)]">
+              Offering Skill (Jo aap sikha sakte hain)
+            </label>
+            <select
+              value={form.offeringSkill}
+              onChange={(e) =>
+                setForm((p) => ({ ...p, offeringSkill: e.target.value }))
+              }
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm text-[var(--text-main)]"
+            >
+              {SKILL_OPTIONS.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+            {form.offeringSkill === "Others" && (
+              <input
+                type="text"
+                value={form.offeringCustom}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, offeringCustom: e.target.value }))
+                }
+                placeholder="Apni offering skill likhein..."
+                className="mt-2 w-full rounded-xl border border-purple-400/40 bg-[var(--bg-elevated)] px-4 py-2.5 text-sm text-[var(--text-main)]"
+              />
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-[var(--text-muted)]">
+              Seeking Skill (Jo aap seekhna chahte hain)
+            </label>
+            <select
+              value={form.seekingSkill}
+              onChange={(e) =>
+                setForm((p) => ({ ...p, seekingSkill: e.target.value }))
+              }
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm text-[var(--text-main)]"
+            >
+              {SKILL_OPTIONS.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+            {form.seekingSkill === "Others" && (
+              <input
+                type="text"
+                value={form.seekingCustom}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, seekingCustom: e.target.value }))
+                }
+                placeholder="Apni seeking skill likhein..."
+                className="mt-2 w-full rounded-xl border border-purple-400/40 bg-[var(--bg-elevated)] px-4 py-2.5 text-sm text-[var(--text-main)]"
+              />
+            )}
+          </div>
         </div>
 
         <div className="space-y-2">
@@ -142,7 +252,7 @@ export default function ProfilePage() {
         <div className="flex items-center gap-3">
           <button
             type="submit"
-            className="rounded-xl bg-gradient-to-r from-purple-500 to-sky-400 px-5 py-2.5 text-xs font-bold text-slate-950 transition hover:brightness-105"
+            className="btn-aurora-primary rounded-xl bg-gradient-to-r from-purple-500 to-sky-400 px-5 py-2.5 text-xs font-bold text-slate-950 transition hover:brightness-105"
           >
             Save Profile
           </button>

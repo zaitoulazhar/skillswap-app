@@ -328,7 +328,7 @@ export default function ChatBoardPage() {
                   )}
 
                   {isEditing ? (
-                    <div className="w-64 space-y-2 rounded-2xl border border-[#7c5cff]/50 bg-[var(--bg-elevated)] p-3">
+                    <div className="w-64 space-y-2 rounded-2xl border border-purple-400/50 bg-[var(--bg-elevated)] p-3">
                       <input
                         type="text"
                         value={editDraft}
@@ -339,7 +339,7 @@ export default function ChatBoardPage() {
                             saveEdit(m.id);
                           }
                         }}
-                        className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-main)] px-2.5 py-1.5 text-xs text-[var(--text-main)] focus:border-[#7c5cff] focus:outline-none"
+                        className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-main)] px-2.5 py-1.5 text-xs text-[var(--text-main)] focus:border-purple-400 focus:outline-none"
                       />
                       <div className="flex justify-end gap-1.5">
                         <button
@@ -352,7 +352,7 @@ export default function ChatBoardPage() {
                         <button
                           type="button"
                           onClick={() => saveEdit(m.id)}
-                          className="rounded-lg bg-[#7c5cff] px-2.5 py-1 text-[11px] font-semibold text-white"
+                          className="btn-aurora-primary rounded-lg bg-gradient-to-r from-purple-500 to-sky-400 px-2.5 py-1 text-[11px] font-bold text-slate-950"
                         >
                           Save
                         </button>
@@ -362,7 +362,7 @@ export default function ChatBoardPage() {
                     <div
                       className={`min-w-52 rounded-2xl px-4 py-2.5 text-sm ${
                         isMe
-                          ? "bg-gradient-to-r from-[#7c5cff] to-[#6344f5] text-white"
+                          ? "bg-gradient-to-r from-purple-500 to-sky-400 text-slate-950 font-medium"
                           : "border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)]"
                       }`}
                     >
@@ -396,7 +396,7 @@ export default function ChatBoardPage() {
           type="button"
           aria-label="Scroll to latest message"
           onClick={() => scrollToBottom("smooth")}
-          className="absolute bottom-24 right-6 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-[#7c5cff]/50 bg-[var(--bg-card)] text-sm font-bold text-[#c4b5fd] shadow-lg transition hover:bg-[#7c5cff] hover:text-white"
+          className="absolute bottom-24 right-6 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-purple-400/50 bg-[var(--bg-card)] text-sm font-bold text-purple-200 shadow-lg transition hover:bg-purple-500 hover:text-slate-950"
         >
           ↓
         </button>
@@ -415,7 +415,7 @@ export default function ChatBoardPage() {
               ? `Recording... ${recordSeconds}s (bhejne ke liye mic dabayein)`
               : "Yahan message type karein..."
           }
-          className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-[#7c5cff] focus:outline-none"
+          className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-purple-400 focus:outline-none"
         />
         <button
           type="button"
@@ -424,14 +424,14 @@ export default function ChatBoardPage() {
           className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
             recording
               ? "border-rose-500/50 bg-rose-500/20 text-rose-200"
-              : "border-[var(--border-subtle)] bg-[var(--bg-main)] text-[#c4b5fd] hover:border-[#7c5cff]"
+              : "border-[var(--border-subtle)] bg-[var(--bg-main)] text-purple-200 hover:border-purple-400"
           }`}
         >
           {recording ? `■ ${recordSeconds}s` : "🎤"}
         </button>
         <button
           type="submit"
-          className="rounded-xl bg-gradient-to-r from-[#7c5cff] to-[#6344f5] px-5 py-2.5 text-xs font-semibold text-white transition hover:brightness-110"
+          className="btn-aurora-primary rounded-xl bg-gradient-to-r from-purple-500 to-sky-400 px-5 py-2.5 text-xs font-bold text-slate-950 transition hover:brightness-105"
         >
           Send
         </button>
