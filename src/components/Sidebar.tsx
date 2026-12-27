@@ -14,6 +14,9 @@ const navItems = [
   { href: "/settings", label: "Settings", icon: "⚙" },
 ];
 
+const LOGO_SRC = "/skillswap-logo.jfif";
+const TAGLINE = "Learn. Share. Grow Together.";
+
 const DEFAULT_NAME = "Guest Swapper";
 const DEFAULT_SUBTITLE = "Ready to swap skills";
 const UNREAD_KEY = "skillswap_unread_chat_v1";
@@ -104,6 +107,27 @@ function readSavedProfile(): SidebarProfile {
   }
 
   return { name: DEFAULT_NAME, subtitle: DEFAULT_SUBTITLE };
+}
+
+function BrandLogo({ sizeClass }: { sizeClass: string }) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-[#09131d] shadow-md ${sizeClass}`}
+    >
+      {!failed ? (
+        <img
+          src={LOGO_SRC}
+          alt="SkillSwap Ai logo"
+          onError={() => setFailed(true)}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <span className="text-xs font-black text-white">S</span>
+      )}
+    </div>
+  );
 }
 
 function ProfileAvatar({
@@ -205,7 +229,9 @@ export function Sidebar() {
             <div className="flex items-center gap-2.5">
               <span
                 className={`text-xs ${
-                  active ? "text-white" : "text-[#a78bfa]/75 group-hover:text-[#a78bfa]"
+                  active
+                    ? "text-white"
+                    : "text-[#a78bfa]/75 group-hover:text-[#a78bfa]"
                 }`}
               >
                 {item.icon}
@@ -234,15 +260,13 @@ export function Sidebar() {
     <>
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)]/90 px-4 py-3 backdrop-blur-xl md:hidden">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#7c5cff] via-[#6344f5] to-[#38bdf8] text-xs font-black text-white shadow-md">
-            S
-          </div>
+          <BrandLogo sizeClass="h-8 w-8" />
           <div className="flex flex-col">
             <span className="text-sm font-bold leading-none tracking-tight">
               SkillSwap Ai
             </span>
             <span className="mt-0.5 text-[10px] text-[var(--text-muted)]">
-              Neural Exchange
+              {TAGLINE}
             </span>
           </div>
         </Link>
@@ -262,10 +286,10 @@ export function Sidebar() {
             <div>
               <div className="mb-6 flex items-center justify-between px-1">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#7c5cff] to-[#38bdf8] text-xs font-black text-white">
-                    S
-                  </div>
-                  <span className="text-base font-bold tracking-tight">SkillSwap Ai</span>
+                  <BrandLogo sizeClass="h-8 w-8" />
+                  <span className="text-base font-bold tracking-tight">
+                    SkillSwap Ai
+                  </span>
                 </div>
                 <button
                   type="button"
@@ -311,17 +335,17 @@ export function Sidebar() {
       <aside className="hidden w-72 shrink-0 flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-5 md:flex">
         <div>
           <Link href="/" className="mb-8 flex items-center gap-3 px-1">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7c5cff] via-[#6344f5] to-[#38bdf8] text-sm font-black text-white shadow-[0_10px_28px_-4px_rgba(124,92,255,0.65)]">
-              S
-            </div>
+            <BrandLogo sizeClass="h-10 w-10" />
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-base font-bold tracking-tight">SkillSwap</span>
+                <span className="text-base font-bold tracking-tight">
+                  SkillSwap
+                </span>
                 <span className="rounded-md bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[#a78bfa]">
                   AI
                 </span>
               </div>
-              <p className="text-[11px] text-[var(--text-muted)]">Peer Skill Network</p>
+              <p className="text-[11px] text-[var(--text-muted)]">{TAGLINE}</p>
             </div>
           </Link>
 
@@ -334,7 +358,9 @@ export function Sidebar() {
         <div className="space-y-3">
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-gradient-to-b from-[var(--bg-card)] to-[var(--bg-main)] p-4">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="font-semibold text-[var(--text-muted)]">AI Trust Score</span>
+              <span className="font-semibold text-[var(--text-muted)]">
+                AI Trust Score
+              </span>
               <span className="font-bold text-emerald-400">99 / 100</span>
             </div>
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">

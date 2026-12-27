@@ -22,11 +22,8 @@ type SwapRequestRecord = {
 };
 
 const SWAPS_KEY = "skillswap_requests_v1";
-
-function makeAvatar(bg1: string, bg2: string, label: string) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="url(#g)"/><circle cx="60" cy="44" r="20" fill="rgba(255,255,255,0.9)"/><path d="M24 104c4-20 19-32 36-32s32 12 36 32" fill="rgba(255,255,255,0.9)"/><text x="60" y="114" text-anchor="middle" font-size="11" font-family="sans-serif" fill="rgba(255,255,255,0.85)">${label}</text></svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
+const LOGO_SRC = "/skillswap-logo.jfif";
+const TAGLINE = "Learn. Share. Grow Together.";
 
 const matches: MatchItem[] = [
   {
@@ -39,7 +36,7 @@ const matches: MatchItem[] = [
     wants: "Next.js",
     online: true,
     matchScore: 95,
-    avatarUrl: makeAvatar("#7c5cff", "#ec4899", "AK"),
+    avatarUrl: "/avatars/ayesha-ai.jpg",
   },
   {
     id: "peer-2",
@@ -51,7 +48,7 @@ const matches: MatchItem[] = [
     wants: "UI/UX Design",
     online: true,
     matchScore: 92,
-    avatarUrl: makeAvatar("#0ea5e9", "#6366f1", "BA"),
+    avatarUrl: "/avatars/bilal-ai.jpg",
   },
   {
     id: "peer-3",
@@ -63,7 +60,7 @@ const matches: MatchItem[] = [
     wants: "React",
     online: false,
     matchScore: 89,
-    avatarUrl: makeAvatar("#f59e0b", "#ef4444", "ST"),
+    avatarUrl: "/avatars/sara-ai.jpg",
   },
   {
     id: "peer-4",
@@ -75,7 +72,7 @@ const matches: MatchItem[] = [
     wants: "Python",
     online: true,
     matchScore: 91,
-    avatarUrl: makeAvatar("#10b981", "#06b6d4", "HR"),
+    avatarUrl: "/avatars/hamza-ai.jpg",
   },
   {
     id: "peer-5",
@@ -87,7 +84,7 @@ const matches: MatchItem[] = [
     wants: "TypeScript",
     online: true,
     matchScore: 94,
-    avatarUrl: makeAvatar("#8b5cf6", "#14b8a6", "ZM"),
+    avatarUrl: "/avatars/zoya-ai.jpg",
   },
   {
     id: "peer-6",
@@ -99,7 +96,7 @@ const matches: MatchItem[] = [
     wants: "Tailwind CSS",
     online: false,
     matchScore: 88,
-    avatarUrl: makeAvatar("#3b82f6", "#a855f7", "UF"),
+    avatarUrl: "/avatars/usman-ai.jpg",
   },
 ];
 
@@ -108,6 +105,8 @@ export default function HomePage() {
   const [activePeer, setActivePeer] = useState<DirectChatPeer | null>(null);
   const [requestedIds, setRequestedIds] = useState<string[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
+  const [brokenAvatars, setBrokenAvatars] = useState<Record<string, boolean>>({});
+  const [logoFailed, setLogoFailed] = useState(false);
 
   useEffect(() => {
     try {
@@ -162,16 +161,34 @@ export default function HomePage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-[var(--text-main)]">
-          Explore Matches
-        </h1>
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-4">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-[#09131d] shadow-md">
+            {!logoFailed ? (
+              <img
+                src={LOGO_SRC}
+                alt="SkillSwap Ai logo"
+                onError={() => setLogoFailed(true)}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span className="text-sm font-black text-white">S</span>
+            )}
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-[var(--text-main)]">
+              Explore Matches
+            </h1>
+            <p className="text-xs font-medium text-[#c4b5fd]">{TAGLINE}</p>
+          </div>
+        </div>
+
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Skill ya naam search karein..."
-          className="w-full max-w-xs rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
+          className="w-full max-w-xs rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
         />
       </div>
 
@@ -184,6 +201,7 @@ export default function HomePage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((peer) => {
           const isRequested = requestedIds.includes(peer.id);
+          const hasImage = !brokenAvatars[peer.id];
 
           return (
             <div
@@ -192,12 +210,22 @@ export default function HomePage() {
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="relative h-11 w-11 shrink-0">
-                    <img
-                      src={peer.avatarUrl}
-                      alt={peer.name}
-                      className="h-11 w-11 rounded-xl border border-[var(--border-subtle)] object-cover"
-                    />
+                  <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--accent-soft)] text-xs font-bold text-[#c4b5fd]">
+                    {hasImage ? (
+                      <img
+                        src={peer.avatarUrl}
+                        alt={peer.name}
+                        onError={() =>
+                          setBrokenAvatars((prev) => ({
+                            ...prev,
+                            [peer.id]: true,
+                          }))
+                        }
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      peer.initials
+                    )}
                     {peer.online && (
                       <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-card)] bg-emerald-400" />
                     )}

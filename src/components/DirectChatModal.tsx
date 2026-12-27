@@ -81,15 +81,14 @@ export function DirectChatModal({
       // Ignore storage read errors
     }
 
-    const starter: ChatMessage[] = [
+    setMessages([
       {
         id: `init-${peer.id}`,
         sender: "peer",
         text: `Assalam-o-Alaikum! Hamara match ${peer.offers} ⇄ ${peer.wants} par bana hai. Kya aap swap ka waqt tay karna chahenge?`,
         time: "Now",
       },
-    ];
-    setMessages(starter);
+    ]);
   }, [peer]);
 
   useEffect(() => {
@@ -132,31 +131,28 @@ export function DirectChatModal({
     const clean = draft.trim();
     if (!clean) return;
 
-    const newMsg: ChatMessage = {
-      id: `${Date.now()}`,
-      sender: "me",
-      text: clean,
-      time: formatNow(),
-    };
-
-    setMessages((prev) => [...prev, newMsg]);
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}`, sender: "me", text: clean, time: formatNow() },
+    ]);
     setDraft("");
     requestAnimationFrame(() => scrollToBottom("smooth"));
   };
 
   const appendVoiceMessage = (audioUrl?: string, durationSec = 4) => {
     const spoken = draft.trim() || "Voice note bheja gaya hai.";
-    const newMsg: ChatMessage = {
-      id: `${Date.now()}`,
-      sender: "me",
-      text: spoken,
-      time: formatNow(),
-      audioUrl,
-      durationSec,
-      transcript: spoken,
-    };
-
-    setMessages((prev) => [...prev, newMsg]);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `${Date.now()}`,
+        sender: "me",
+        text: spoken,
+        time: formatNow(),
+        audioUrl,
+        durationSec,
+        transcript: spoken,
+      },
+    ]);
     setDraft("");
     requestAnimationFrame(() => scrollToBottom("smooth"));
   };
@@ -218,7 +214,7 @@ export function DirectChatModal({
         return;
       }
     } catch {
-      // Fallback if mic permission is denied or unavailable
+      // Fallback if mic permission is denied
     }
 
     setRecording(true);
