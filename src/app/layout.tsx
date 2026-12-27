@@ -6,9 +6,8 @@ import { LaunchGate } from "@/components/LaunchGate";
 import { CursorAura } from "@/components/CursorAura";
 
 export const metadata: Metadata = {
-  title: "SkillSwap Ai — Neural Peer-to-Peer Skill Exchange",
-  description:
-    "Trade high-demand skills, co-build real startups, and verify your portfolio with AI matchmaking.",
+  title: "SkillSwap Ai",
+  description: "Peer-to-peer skill exchange.",
 };
 
 export default function RootLayout({
@@ -20,36 +19,25 @@ export default function RootLayout({
         <LaunchGate />
         <CursorAura />
 
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(ellipse_75%_55%_at_50%_-10%,rgba(124,92,255,0.25),transparent)]"
-        />
-
         <div className="relative z-[2] flex min-h-dvh w-full flex-col overflow-x-hidden md:flex-row">
           <Sidebar />
 
           <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
-            <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-main)]/75 px-4 py-3 backdrop-blur-xl md:px-8">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-400">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                  Neural Match Engine • Live
-                </span>
-                <span className="hidden text-xs text-[var(--text-muted)] lg:inline">
-                  $0 Commission • Verified University Network
-                </span>
-              </div>
+            <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-main)]/80 px-4 py-3 backdrop-blur-xl md:px-8">
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                Live
+              </span>
 
               <div className="flex items-center gap-3">
-                <div className="hidden items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1 text-[11px] font-medium text-[var(--text-muted)] sm:flex">
-                  <span className="text-[#a78bfa]">⚡</span>
-                  <span>1,420 Skill Credits</span>
-                </div>
+                <span className="hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1 text-xs text-[var(--text-muted)] sm:inline-flex">
+                  ⚡ 1,420 Credits
+                </span>
                 <ThemeToggle />
               </div>
             </header>
 
-            <main className="mx-auto w-full max-w-7xl min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
+            <main className="card-compact mx-auto w-full max-w-7xl min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
               {children}
             </main>
           </div>
