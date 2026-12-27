@@ -163,10 +163,10 @@ export default function HomePage() {
 
   return (
     <div className="space-y-6">
-      <section className="platinum-card rounded-3xl p-6 md:p-8">
+      <section className="atelier-card rounded-3xl p-6 md:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
-            <div className="hidden rounded-2xl border border-white/15 bg-black/40 p-2 sm:block">
+            <div className="hidden rounded-2xl border border-white/15 bg-black/45 p-2 sm:block">
               <BrandLogo
                 sizeClass="h-14 w-14"
                 priorityLabel="SkillSwap Ai logo"
@@ -192,7 +192,7 @@ export default function HomePage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Skill, university ya naam..."
-              className="w-full rounded-xl border border-white/12 bg-black/45 px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none transition focus:border-white/40"
+              className="w-full rounded-xl border border-white/12 bg-black/50 px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none transition focus:border-white/40"
             />
             <button
               type="button"
@@ -209,21 +209,21 @@ export default function HomePage() {
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/10 pt-5 sm:grid-cols-4">
-          <div className="rounded-2xl border border-white/10 bg-black/35 px-4 py-3">
+          <div className="rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
             <p className="text-xs text-zinc-400">Matches</p>
             <p className="mt-1 text-lg font-bold text-white">{matches.length}</p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-black/35 px-4 py-3">
+          <div className="rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
             <p className="text-xs text-zinc-400">Online Now</p>
             <p className="mt-1 text-lg font-bold text-emerald-400">
               {onlineCount}
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-black/35 px-4 py-3">
+          <div className="rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
             <p className="text-xs text-zinc-400">Avg Match</p>
             <p className="mt-1 text-lg font-bold text-zinc-100">{avgMatch}%</p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-black/35 px-4 py-3">
+          <div className="rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
             <p className="text-xs text-zinc-400">Requests Sent</p>
             <p className="mt-1 text-lg font-bold text-white">
               {requestedIds.length}
@@ -245,7 +245,7 @@ export default function HomePage() {
           return (
             <article
               key={peer.id}
-              className="platinum-card flex flex-col justify-between rounded-2xl p-5 transition hover:border-white/25"
+              className="atelier-card flex flex-col justify-between rounded-2xl p-5 transition hover:border-white/25"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
@@ -253,7 +253,7 @@ export default function HomePage() {
                     <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-xs font-bold text-white">
                       {peer.initials}
                       {peer.online && (
-                        <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0e1015] bg-emerald-400" />
+                        <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0b0d12] bg-emerald-400" />
                       )}
                     </div>
                     <div>
@@ -270,7 +270,7 @@ export default function HomePage() {
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black/40 px-3.5 py-2.5 text-xs">
+                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black/45 px-3.5 py-2.5 text-xs">
                   <span className="font-medium text-emerald-400">
                     {peer.offers}
                   </span>

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import "./globals.css";
 import { Sidebar } from "@/components/Sidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LaunchGate } from "@/components/LaunchGate";
 import { CursorAura } from "@/components/CursorAura";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export const metadata: Metadata = {
   title: "SkillSwap AI",
@@ -15,7 +17,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
-      <body className="bg-sovereign-surface min-h-dvh w-full overflow-x-hidden text-[var(--text-main)] antialiased selection:bg-white/20">
+      <body className="bg-noir-atelier min-h-dvh w-full overflow-x-hidden text-[var(--text-main)] antialiased selection:bg-white/20">
         <LaunchGate />
         <CursorAura />
 
@@ -23,8 +25,15 @@ export default function RootLayout({
           <Sidebar />
 
           <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
-            <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#07080b]/85 px-4 py-3 backdrop-blur-xl md:px-8">
-              <div className="flex items-center gap-2.5">
+            <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#050608]/85 px-4 py-3 backdrop-blur-xl md:px-8">
+              <div className="flex items-center gap-3">
+                <Link
+                  href="/"
+                  className="flex items-center gap-2.5 text-sm font-semibold text-white md:hidden"
+                >
+                  <BrandLogo sizeClass="h-7 w-7" priorityLabel="SkillSwap Ai" />
+                  <span>SkillSwap AI</span>
+                </Link>
                 <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                   Live
@@ -35,10 +44,15 @@ export default function RootLayout({
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="hidden rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-xs font-medium text-zinc-200 sm:inline-flex">
-                  ⚡ 1,420 Credits
-                </span>
                 <ThemeToggle />
+                <Link
+                  href="/profile"
+                  aria-label="Open profile"
+                  className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/25 bg-white/[0.09] text-xs font-bold text-white transition hover:border-white/45"
+                >
+                  <span>HS</span>
+                  <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full border border-[#050608] bg-emerald-400" />
+                </Link>
               </div>
             </header>
 
