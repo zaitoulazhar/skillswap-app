@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 
 export function ProfileSetupCard() {
-  window.dispatchEvent(new Event("skillswap:profile-updated"));
-  const [displayName, setDisplayName] = useState("Zain Ahmed");
+  const [displayName, setDisplayName] = useState("Guest Swapper");
   const [bio, setBio] = useState("Pro Swapper — UI/UX aur AI workflows.");
   const [skills, setSkills] = useState("Next.js, UI/UX, Roman Urdu Copy");
   const [offeringSkill, setOfferingSkill] = useState("Figma & UI Design");
@@ -13,9 +12,9 @@ export function ProfileSetupCard() {
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    const raw = window.localStorage.getItem("skillswap_profile");
-    if (!raw) return;
     try {
+      const raw = window.localStorage.getItem("skillswap_profile");
+      if (!raw) return;
       const data = JSON.parse(raw);
       if (data.displayName) setDisplayName(data.displayName);
       if (data.bio) setBio(data.bio);
@@ -30,17 +29,22 @@ export function ProfileSetupCard() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    window.localStorage.setItem(
-      "skillswap_profile",
-      JSON.stringify({
-        displayName,
-        bio,
-        skills,
-        offeringSkill,
-        lookingForSkill,
-        availability,
-      })
-    );
+    try {
+      window.localStorage.setItem(
+        "skillswap_profile",
+        JSON.stringify({
+          displayName,
+          bio,
+          skills,
+          offeringSkill,
+          lookingForSkill,
+          availability,
+        })
+      );
+      window.dispatchEvent(new Event("skillswap:profile-updated"));
+    } catch {
+      // ignore storage errors
+    }
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
