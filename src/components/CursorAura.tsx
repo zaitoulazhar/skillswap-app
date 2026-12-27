@@ -33,14 +33,10 @@ export function CursorAura() {
   const glowRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const syncSetting = () => {
-      setEnabled(readCursorAuraEnabled());
-    };
-
+    const syncSetting = () => setEnabled(readCursorAuraEnabled());
     syncSetting();
     window.addEventListener("storage", syncSetting);
     window.addEventListener("skillswap:settings-updated", syncSetting);
-
     return () => {
       window.removeEventListener("storage", syncSetting);
       window.removeEventListener("skillswap:settings-updated", syncSetting);
@@ -66,31 +62,29 @@ export function CursorAura() {
     let currentY = targetY;
     let lastX = targetX;
     let lastY = targetY;
-    let energy = 0.25;
+    let energy = 0.45;
     let rafId = 0;
 
     const sparks: Spark[] = [];
     const hues = [258, 198, 160];
 
     const spawnSparks = (x: number, y: number, speed: number) => {
-      const count = Math.min(6, Math.max(1, Math.floor(speed / 14)));
+      const count = Math.min(8, Math.max(2, Math.floor(speed / 10)));
       for (let i = 0; i < count; i += 1) {
         const angle = Math.random() * Math.PI * 2;
-        const velocity = 0.4 + Math.random() * 1.8;
+        const velocity = 0.5 + Math.random() * 2;
         sparks.push({
-          x: x + (Math.random() - 0.5) * 26,
-          y: y + (Math.random() - 0.5) * 26,
+          x: x + (Math.random() - 0.5) * 32,
+          y: y + (Math.random() - 0.5) * 32,
           vx: Math.cos(angle) * velocity,
-          vy: Math.sin(angle) * velocity - 0.35,
+          vy: Math.sin(angle) * velocity - 0.4,
           life: 0,
-          maxLife: 28 + Math.random() * 26,
-          size: 1.2 + Math.random() * 2.4,
+          maxLife: 30 + Math.random() * 26,
+          size: 1.6 + Math.random() * 2.6,
           hue: hues[Math.floor(Math.random() * hues.length)],
         });
       }
-      if (sparks.length > 140) {
-        sparks.splice(0, sparks.length - 140);
-      }
+      if (sparks.length > 160) sparks.splice(0, sparks.length - 160);
     };
 
     const handleResize = () => {
@@ -101,13 +95,10 @@ export function CursorAura() {
     const handlePointerMove = (e: PointerEvent) => {
       targetX = e.clientX;
       targetY = e.clientY;
-      const dx = targetX - lastX;
-      const dy = targetY - lastY;
-      const speed = Math.hypot(dx, dy);
+      const speed = Math.hypot(targetX - lastX, targetY - lastY);
       lastX = targetX;
       lastY = targetY;
-
-      energy = Math.min(1, energy + speed / 180);
+      energy = Math.min(1, energy + speed / 140);
       spawnSparks(targetX, targetY, speed);
     };
 
@@ -115,19 +106,19 @@ export function CursorAura() {
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
 
     const render = () => {
-      currentX += (targetX - currentX) * 0.14;
-      currentY += (targetY - currentY) * 0.14;
-      energy = Math.max(0.18, energy * 0.965);
+      currentX += (targetX - currentX) * 0.16;
+      currentY += (targetY - currentY) * 0.16;
+      energy = Math.max(0.28, energy * 0.97);
 
-      const radius = 190 + energy * 170;
-      const alpha = 0.14 + energy * 0.22;
+      const radius = 210 + energy * 170;
+      const alpha = 0.24 + energy * 0.28;
 
       glow.style.transform = `translate3d(${currentX - radius}px, ${currentY - radius}px, 0)`;
       glow.style.width = `${radius * 2}px`;
       glow.style.height = `${radius * 2}px`;
       glow.style.background = `radial-gradient(circle, rgba(124, 92, 255, ${alpha}) 0%, rgba(56, 189, 248, ${
-        alpha * 0.55
-      }) 38%, rgba(16, 185, 129, ${alpha * 0.2}) 60%, transparent 74%)`;
+        alpha * 0.65
+      }) 40%, rgba(16, 185, 129, ${alpha * 0.25}) 62%, transparent 76%)`;
 
       ctx.clearRect(0, 0, width, height);
 
@@ -144,19 +135,19 @@ export function CursorAura() {
 
         const t = 1 - s.life / s.maxLife;
         ctx.save();
-        ctx.globalAlpha = t * 0.85;
-        ctx.fillStyle = `hsla(${s.hue}, 95%, 72%, 1)`;
-        ctx.shadowColor = `hsla(${s.hue}, 95%, 68%, 0.9)`;
-        ctx.shadowBlur = 10;
+        ctx.globalAlpha = t * 0.95;
+        ctx.fillStyle = `hsla(${s.hue}, 98%, 76%, 1)`;
+        ctx.shadowColor = `hsla(${s.hue}, 98%, 70%, 1)`;
+        ctx.shadowBlur = 12;
 
         ctx.beginPath();
-        ctx.moveTo(s.x, s.y - s.size * 1.8);
+        ctx.moveTo(s.x, s.y - s.size * 1.9);
         ctx.lineTo(s.x + s.size * 0.55, s.y - s.size * 0.55);
-        ctx.lineTo(s.x + s.size * 1.8, s.y);
+        ctx.lineTo(s.x + s.size * 1.9, s.y);
         ctx.lineTo(s.x + s.size * 0.55, s.y + s.size * 0.55);
-        ctx.lineTo(s.x, s.y + s.size * 1.8);
+        ctx.lineTo(s.x, s.y + s.size * 1.9);
         ctx.lineTo(s.x - s.size * 0.55, s.y + s.size * 0.55);
-        ctx.lineTo(s.x - s.size * 1.8, s.y);
+        ctx.lineTo(s.x - s.size * 1.9, s.y);
         ctx.lineTo(s.x - s.size * 0.55, s.y - s.size * 0.55);
         ctx.closePath();
         ctx.fill();
@@ -167,7 +158,6 @@ export function CursorAura() {
     };
 
     rafId = window.requestAnimationFrame(render);
-
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", handleResize);
@@ -178,7 +168,7 @@ export function CursorAura() {
   if (!enabled) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden mix-blend-screen">
       <div
         ref={glowRef}
         className="absolute left-0 top-0 rounded-full blur-2xl will-change-transform"
