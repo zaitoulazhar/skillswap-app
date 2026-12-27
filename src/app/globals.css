@@ -46,3 +46,17 @@ body {
   color: #020617 !important;
   border-color: transparent !important;
 }
+@keyframes aurora-spark-fade {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -140%) scale(0.2);
+  }
+}
+
+.aurora-spark {
+  animation: aurora-spark-fade 520ms ease-out forwards;
+}

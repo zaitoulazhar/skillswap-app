@@ -1,3 +1,4 @@
+import { AuroraCursor } from "@/components/AuroraCursor";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <body className="bg-obsidian-aurora min-h-dvh overflow-x-hidden text-[var(--text-main)] antialiased">
         <LaunchGate />
+        <AuroraCursor />
         <div className="flex min-h-dvh">
           <div className="hidden md:block">
             <Sidebar />
