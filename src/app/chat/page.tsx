@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { VoiceMessageBubble } from "@/components/VoiceMessageBubble";
 
 type BoardMessage = {
@@ -9,12 +9,14 @@ type BoardMessage = {
   author: string;
   text: string;
   time: string;
+  edited?: boolean;
   audioUrl?: string;
   durationSec?: number;
 };
 
 const BOARD_STORAGE_KEY = "skillswap_chat_board_v1";
 const DM_PREFIX = "skillswap_dm_v1_";
+const UNREAD_KEY = "skillswap_unread_chat_v1";
 
 function formatNow() {
   return new Date().toLocaleTimeString([], {
@@ -43,10 +45,25 @@ export default function ChatBoardPage() {
   const [messages, setMessages] = useState<BoardMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [authorName, setAuthorName] = useState("You");
+  const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState("");
+  const [showScrollDown, setShowScrollDown] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const endRef = useRef<HTMLDivElement | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const recordTimerRef = useRef<number | null>(null);
+  const recordSecondsRef = useRef(0);
 
   useEffect(() => {
     setAuthorName(readDisplayName());
     try {
+      window.localStorage.setItem(UNREAD_KEY, "0");
+      window.dispatchEvent(new Event("skillswap:chat-unread-updated"));
       const raw = window.localStorage.getItem(BOARD_STORAGE_KEY);
       if (raw) {
         setMessages(JSON.parse(raw) as BoardMessage[]);
@@ -64,6 +81,27 @@ export default function ChatBoardPage() {
     }
   }, [messages]);
 
+  useEffect(() => {
+    return () => {
+      if (recordTimerRef.current) window.clearInterval(recordTimerRef.current);
+      if (recorderRef.current && recorderRef.current.state !== "inactive") {
+        recorderRef.current.stop();
+      }
+    };
+  }, []);
+
+  const scrollToBottom = (behavior: ScrollBehavior = "smooth") => {
+    endRef.current?.scrollIntoView({ behavior });
+    setShowScrollDown(false);
+  };
+
+  const handleScroll = () => {
+    const el = listRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setShowScrollDown(distanceFromBottom > 120);
+  };
+
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     const clean = draft.trim();
@@ -79,12 +117,128 @@ export default function ChatBoardPage() {
 
     setMessages((prev) => [...prev, item]);
     setDraft("");
+    requestAnimationFrame(() => scrollToBottom("smooth"));
+  };
+
+  const appendVoiceMessage = (audioUrl?: string, durationSec = 4) => {
+    const spoken = draft.trim() || "Voice note sent on Chat Board.";
+    const item: BoardMessage = {
+      id: `${Date.now()}`,
+      sender: "me",
+      author: authorName,
+      text: spoken,
+      time: formatNow(),
+      audioUrl,
+      durationSec,
+    };
+
+    setMessages((prev) => [...prev, item]);
+    setDraft("");
+    requestAnimationFrame(() => scrollToBottom("smooth"));
+  };
+
+  const stopRecordingTimer = () => {
+    if (recordTimerRef.current) {
+      window.clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+  };
+
+  const toggleRecording = async () => {
+    if (recording) {
+      stopRecordingTimer();
+      const duration = Math.max(1, recordSecondsRef.current);
+      setRecording(false);
+      setRecordSeconds(0);
+      recordSecondsRef.current = 0;
+
+      if (recorderRef.current && recorderRef.current.state !== "inactive") {
+        recorderRef.current.stop();
+      } else {
+        appendVoiceMessage(undefined, duration);
+      }
+      return;
+    }
+
+    try {
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.mediaDevices?.getUserMedia &&
+        typeof MediaRecorder !== "undefined"
+      ) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const recorder = new MediaRecorder(stream);
+        chunksRef.current = [];
+        recorderRef.current = recorder;
+
+        recorder.ondataavailable = (event) => {
+          if (event.data.size > 0) chunksRef.current.push(event.data);
+        };
+
+        recorder.onstop = () => {
+          stream.getTracks().forEach((track) => track.stop());
+          const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+          const audioUrl = blob.size > 0 ? URL.createObjectURL(blob) : undefined;
+          const duration = Math.max(1, recordSecondsRef.current || 3);
+          appendVoiceMessage(audioUrl, duration);
+        };
+
+        recorder.start();
+        setRecording(true);
+        setRecordSeconds(0);
+        recordSecondsRef.current = 0;
+        recordTimerRef.current = window.setInterval(() => {
+          recordSecondsRef.current += 1;
+          setRecordSeconds(recordSecondsRef.current);
+        }, 1000);
+        return;
+      }
+    } catch {
+      // Fallback if mic permission is denied or unavailable
+    }
+
+    setRecording(true);
+    setRecordSeconds(0);
+    recordSecondsRef.current = 0;
+    recordTimerRef.current = window.setInterval(() => {
+      recordSecondsRef.current += 1;
+      setRecordSeconds(recordSecondsRef.current);
+    }, 1000);
+  };
+
+  const startEdit = (msg: BoardMessage) => {
+    setEditingId(msg.id);
+    setEditDraft(msg.text);
+    setMenuOpenId(null);
+  };
+
+  const saveEdit = (id: string) => {
+    const clean = editDraft.trim();
+    if (!clean) return;
+    setMessages((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, text: clean, edited: true } : m))
+    );
+    setEditingId(null);
+    setEditDraft("");
+  };
+
+  const deleteMessage = (id: string) => {
+    setMessages((prev) => prev.filter((m) => m.id !== id));
+    setMenuOpenId(null);
+    if (editingId === id) {
+      setEditingId(null);
+      setEditDraft("");
+    }
   };
 
   const handleClearAllChats = () => {
     setMessages([]);
+    setMenuOpenId(null);
+    setEditingId(null);
     try {
       window.localStorage.removeItem(BOARD_STORAGE_KEY);
+      window.localStorage.setItem(UNREAD_KEY, "0");
+      window.dispatchEvent(new Event("skillswap:chat-unread-updated"));
       const keysToRemove: string[] = [];
       for (let i = 0; i < window.localStorage.length; i += 1) {
         const key = window.localStorage.key(i);
@@ -99,12 +253,12 @@ export default function ChatBoardPage() {
   };
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-7rem)] max-w-4xl flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
+    <div className="relative mx-auto flex h-[calc(100dvh-7rem)] max-w-4xl flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
       <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
         <div>
           <h1 className="text-lg font-bold text-[var(--text-main)]">Chat Board</h1>
           <p className="text-xs text-[var(--text-muted)]">
-            Koi hardcoded purani chat load nahi hoti; yahan sirf tumhare naye messages aate hain.
+            Voice note, text, edit/delete aur clear all chats yahin kaam karte hain.
           </p>
         </div>
 
@@ -117,45 +271,136 @@ export default function ChatBoardPage() {
         </button>
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+      <div
+        ref={listRef}
+        onScroll={handleScroll}
+        className="relative flex-1 space-y-3 overflow-y-auto px-5 py-4"
+      >
         {messages.length === 0 ? (
           <div className="flex h-full items-center justify-center text-center text-sm text-[var(--text-muted)]">
-            Chat Board bilkul khaali hai. Koi purani chat show nahi hogi.
+            Chat Board bilkul khaali hai. Naya message ya voice note bhejo.
           </div>
         ) : (
           messages.map((m) => {
             const isMe = m.sender === "me";
+            const isEditing = editingId === m.id;
+            const isMenuOpen = menuOpenId === m.id;
+            const isVoice = Boolean(m.audioUrl || m.durationSec);
+
             return (
               <div
                 key={m.id}
-                className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}
+                className={`group flex flex-col ${isMe ? "items-end" : "items-start"}`}
               >
-                <div
-                  className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm ${
-                    isMe
-                      ? "bg-gradient-to-r from-[#7c5cff] to-[#6344f5] text-white"
-                      : "border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)]"
-                  }`}
-                >
-                  {m.audioUrl || m.durationSec ? (
-                    <VoiceMessageBubble
-                      audioUrl={m.audioUrl}
-                      durationSec={m.durationSec ?? 4}
-                      transcript={m.text}
-                      isMe={isMe}
-                    />
+                <div className="relative flex max-w-[82%] items-start gap-1.5">
+                  {isMe && !isEditing && (
+                    <div className="relative mt-1">
+                      <button
+                        type="button"
+                        aria-label="Message options"
+                        onClick={() =>
+                          setMenuOpenId((prev) => (prev === m.id ? null : m.id))
+                        }
+                        className="rounded-lg px-1.5 py-1 text-xs text-[var(--text-muted)] opacity-80 transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)] group-hover:opacity-100"
+                      >
+                        ⋮
+                      </button>
+
+                      {isMenuOpen && (
+                        <div className="absolute right-0 top-7 z-20 w-28 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] p-1 shadow-xl">
+                          <button
+                            type="button"
+                            onClick={() => startEdit(m)}
+                            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-[var(--text-main)] hover:bg-[var(--bg-elevated)]"
+                          >
+                            ✎ Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteMessage(m.id)}
+                            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-rose-300 hover:bg-rose-500/15"
+                          >
+                            🗑 Delete
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {isEditing ? (
+                    <div className="w-64 space-y-2 rounded-2xl border border-[#7c5cff]/50 bg-[var(--bg-elevated)] p-3">
+                      <input
+                        type="text"
+                        value={editDraft}
+                        onChange={(e) => setEditDraft(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            saveEdit(m.id);
+                          }
+                        }}
+                        className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-main)] px-2.5 py-1.5 text-xs text-[var(--text-main)] focus:border-[#7c5cff] focus:outline-none"
+                      />
+                      <div className="flex justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setEditingId(null)}
+                          className="rounded-lg border border-[var(--border-subtle)] px-2 py-1 text-[11px] text-[var(--text-muted)]"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => saveEdit(m.id)}
+                          className="rounded-lg bg-[#7c5cff] px-2.5 py-1 text-[11px] font-semibold text-white"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    </div>
                   ) : (
-                    m.text
+                    <div
+                      className={`min-w-52 rounded-2xl px-4 py-2.5 text-sm ${
+                        isMe
+                          ? "bg-gradient-to-r from-[#7c5cff] to-[#6344f5] text-white"
+                          : "border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)]"
+                      }`}
+                    >
+                      {isVoice ? (
+                        <VoiceMessageBubble
+                          audioUrl={m.audioUrl}
+                          durationSec={m.durationSec ?? 4}
+                          transcript={m.text}
+                          isMe={isMe}
+                        />
+                      ) : (
+                        m.text
+                      )}
+                    </div>
                   )}
                 </div>
+
                 <span className="mt-1 px-1 text-[10px] text-[var(--text-muted)]">
                   {m.author} • {m.time}
+                  {m.edited ? " • edited" : ""}
                 </span>
               </div>
             );
           })
         )}
+        <div ref={endRef} />
       </div>
+
+      {showScrollDown && (
+        <button
+          type="button"
+          aria-label="Scroll to latest message"
+          onClick={() => scrollToBottom("smooth")}
+          className="absolute bottom-24 right-6 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-[#7c5cff]/50 bg-[var(--bg-card)] text-sm font-bold text-[#c4b5fd] shadow-lg transition hover:bg-[#7c5cff] hover:text-white"
+        >
+          ↓
+        </button>
+      )}
 
       <form
         onSubmit={handleSend}
@@ -165,9 +410,25 @@ export default function ChatBoardPage() {
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Naya message likho..."
+          placeholder={
+            recording
+              ? `Recording... ${recordSeconds}s (tap mic to send)`
+              : "Naya message likho..."
+          }
           className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-[#7c5cff] focus:outline-none"
         />
+        <button
+          type="button"
+          onClick={toggleRecording}
+          aria-label={recording ? "Stop and send voice note" : "Record voice note"}
+          className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
+            recording
+              ? "border-rose-500/50 bg-rose-500/20 text-rose-200"
+              : "border-[var(--border-subtle)] bg-[var(--bg-main)] text-[#c4b5fd] hover:border-[#7c5cff]"
+          }`}
+        >
+          {recording ? `■ ${recordSeconds}s` : "🎤"}
+        </button>
         <button
           type="submit"
           className="rounded-xl bg-gradient-to-r from-[#7c5cff] to-[#6344f5] px-5 py-2.5 text-xs font-semibold text-white transition hover:brightness-110"

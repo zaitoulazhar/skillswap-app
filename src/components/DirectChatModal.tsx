@@ -26,22 +26,12 @@ type ChatMessage = {
 };
 
 const STORAGE_PREFIX = "skillswap_dm_v1_";
-const SETTINGS_KEY = "skillswap_settings_v1";
 
 function formatNow() {
   return new Date().toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
   });
-}
-
-function buildAutoTranscript(text: string, isVoice: boolean): string {
-  if (!isVoice) return text;
-  const hasUrdu = /[\u0600-\u06FF]/.test(text);
-  if (hasUrdu) {
-    return `Auto-Transcript (UR/EN): ${text}`;
-  }
-  return `Auto-Transcript: ${text}`;
 }
 
 export function DirectChatModal({
@@ -59,7 +49,6 @@ export function DirectChatModal({
   const [showScrollDown, setShowScrollDown] = useState(false);
   const [recording, setRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
-  const [autoTranslateVoice, setAutoTranslateVoice] = useState(true);
 
   const listRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -67,38 +56,6 @@ export function DirectChatModal({
   const chunksRef = useRef<Blob[]>([]);
   const recordTimerRef = useRef<number | null>(null);
   const recordSecondsRef = useRef(0);
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(SETTINGS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as { autoTranslateVoice?: boolean };
-        if (typeof parsed.autoTranslateVoice === "boolean") {
-          setAutoTranslateVoice(parsed.autoTranslateVoice);
-        }
-      }
-    } catch {
-      // Ignore settings read errors
-    }
-
-    const syncSettings = () => {
-      try {
-        const raw = window.localStorage.getItem(SETTINGS_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw) as { autoTranslateVoice?: boolean };
-        if (typeof parsed.autoTranslateVoice === "boolean") {
-          setAutoTranslateVoice(parsed.autoTranslateVoice);
-        }
-      } catch {
-        // Ignore
-      }
-    };
-
-    window.addEventListener("skillswap:settings-updated", syncSettings);
-    return () => {
-      window.removeEventListener("skillswap:settings-updated", syncSettings);
-    };
-  }, []);
 
   useEffect(() => {
     if (!peer) return;
@@ -194,9 +151,7 @@ export function DirectChatModal({
       time: formatNow(),
       audioUrl,
       durationSec,
-      transcript: autoTranslateVoice
-        ? buildAutoTranscript(spoken, true)
-        : undefined,
+      transcript: spoken,
     };
 
     setMessages((prev) => [...prev, newMsg]);
@@ -300,12 +255,7 @@ export function DirectChatModal({
               ...m,
               text: clean,
               edited: true,
-              transcript:
-                m.audioUrl || m.durationSec
-                  ? autoTranslateVoice
-                    ? buildAutoTranscript(clean, true)
-                    : m.transcript
-                  : m.transcript,
+              transcript: m.audioUrl || m.durationSec ? clean : m.transcript,
             }
           : m
       )
@@ -480,11 +430,7 @@ export function DirectChatModal({
                           <VoiceMessageBubble
                             audioUrl={m.audioUrl}
                             durationSec={m.durationSec ?? 4}
-                            transcript={
-                              autoTranslateVoice
-                                ? m.transcript ?? buildAutoTranscript(m.text, true)
-                                : undefined
-                            }
+                            transcript={m.transcript ?? m.text}
                             isMe={isMe}
                           />
                         ) : (

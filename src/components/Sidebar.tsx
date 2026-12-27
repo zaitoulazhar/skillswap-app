@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 
 const navItems = [
   { href: "/", label: "Explore Matches", badge: "AI", icon: "✦" },
-  { href: "/chat", label: "Chat Board", badge: "3", icon: "◈" },
+  { href: "/chat", label: "Chat Board", icon: "◈" },
   { href: "/swaps", label: "Swap Requests", icon: "⇄" },
   { href: "/portfolio", label: "My Portfolios", icon: "❖" },
   { href: "/saved", label: "Saved Students", icon: "★" },
@@ -15,10 +15,12 @@ const navItems = [
 ];
 
 const DEFAULT_NAME = "Guest Swapper";
+const DEFAULT_SUBTITLE = "Ready to swap skills";
+const UNREAD_KEY = "skillswap_unread_chat_v1";
 
 const PROFILE_KEYS = [
-  "skillswap_profile_v1",
   "skillswap_profile",
+  "skillswap_profile_v1",
   "skillswap_user",
   "profile_data",
   "user_profile",
@@ -32,8 +34,27 @@ function getInitials(name: string) {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-function readSavedName(): string {
-  if (typeof window === "undefined") return DEFAULT_NAME;
+function formatUnreadBadge(count: number): string | null {
+  if (count <= 0) return null;
+  if (count > 99) return "99+";
+  return String(count);
+}
+
+function readUnreadCount(): number {
+  if (typeof window === "undefined") return 0;
+  try {
+    const raw = window.localStorage.getItem(UNREAD_KEY);
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function readSavedProfile(): { name: string; subtitle: string } {
+  if (typeof window === "undefined") {
+    return { name: DEFAULT_NAME, subtitle: DEFAULT_SUBTITLE };
+  }
 
   for (const key of PROFILE_KEYS) {
     try {
@@ -42,56 +63,86 @@ function readSavedName(): string {
 
       if (raw.trim().startsWith("{")) {
         const parsed = JSON.parse(raw) as Record<string, unknown>;
-        const candidate =
+        const rawName =
           parsed.displayName ??
           parsed.display_name ??
           parsed.name ??
           parsed.fullName ??
           parsed.username;
-        if (typeof candidate === "string" && candidate.trim()) {
-          return candidate.trim();
-        }
-      } else if (raw.trim()) {
-        return raw.trim();
+        const rawBio = parsed.bio ?? parsed.offeringSkill;
+
+        const name =
+          typeof rawName === "string" && rawName.trim()
+            ? rawName.trim()
+            : DEFAULT_NAME;
+        const subtitle =
+          typeof rawBio === "string" && rawBio.trim()
+            ? rawBio.trim()
+            : DEFAULT_SUBTITLE;
+
+        return { name, subtitle };
+      }
+
+      if (raw.trim()) {
+        return { name: raw.trim(), subtitle: DEFAULT_SUBTITLE };
       }
     } catch {
       // Ignore malformed storage entries
     }
   }
 
-  return DEFAULT_NAME;
+  return { name: DEFAULT_NAME, subtitle: DEFAULT_SUBTITLE };
 }
 
 export function Sidebar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [profileName, setProfileName] = useState(DEFAULT_NAME);
+  const [profile, setProfile] = useState({
+    name: DEFAULT_NAME,
+    subtitle: DEFAULT_SUBTITLE,
+  });
+  const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    const syncProfile = () => {
-      setProfileName(readSavedName());
+    if (pathname === "/chat") {
+      try {
+        window.localStorage.setItem(UNREAD_KEY, "0");
+        window.dispatchEvent(new Event("skillswap:chat-unread-updated"));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    const syncAll = () => {
+      setProfile(readSavedProfile());
+      setUnreadCount(pathname === "/chat" ? 0 : readUnreadCount());
     };
 
-    syncProfile();
-    window.addEventListener("storage", syncProfile);
-    window.addEventListener("skillswap:profile-updated", syncProfile);
+    syncAll();
+    window.addEventListener("storage", syncAll);
+    window.addEventListener("skillswap:profile-updated", syncAll);
+    window.addEventListener("skillswap:chat-unread-updated", syncAll);
 
     return () => {
-      window.removeEventListener("storage", syncProfile);
-      window.removeEventListener("skillswap:profile-updated", syncProfile);
+      window.removeEventListener("storage", syncAll);
+      window.removeEventListener("skillswap:profile-updated", syncAll);
+      window.removeEventListener("skillswap:chat-unread-updated", syncAll);
     };
   }, [pathname]);
 
-  const initials = getInitials(profileName);
+  const initials = getInitials(profile.name);
+  const chatBadge = formatUnreadBadge(unreadCount);
 
   const NavLinks = ({ onNavigate }: { onNavigate?: () => void }) => (
     <nav className="space-y-1.5">
       {navItems.map((item) => {
         const active = pathname === item.href;
+        const badgeText = item.href === "/chat" ? chatBadge : item.badge;
+
         return (
           <Link
             key={item.href}
@@ -114,7 +165,7 @@ export function Sidebar() {
               <span>{item.label}</span>
             </div>
 
-            {item.badge && (
+            {badgeText && (
               <span
                 className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold tracking-wide ${
                   active
@@ -122,7 +173,7 @@ export function Sidebar() {
                     : "border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[#a78bfa]"
                 }`}
               >
-                {item.badge}
+                {badgeText}
               </span>
             )}
           </Link>
@@ -186,10 +237,10 @@ export function Sidebar() {
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-xs font-semibold text-[var(--text-main)]">
-                    {profileName}
+                    {profile.name}
                   </p>
                   <p className="truncate text-[11px] text-emerald-400">
-                    ● Pro Swapper • 4.9★
+                    ● {profile.subtitle}
                   </p>
                 </div>
               </div>
@@ -244,10 +295,10 @@ export function Sidebar() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-semibold text-[var(--text-main)]">
-                  {profileName}
+                  {profile.name}
                 </p>
                 <p className="truncate text-[11px] text-emerald-400">
-                  ● Pro Swapper • 4.9★
+                  ● {profile.subtitle}
                 </p>
               </div>
             </div>

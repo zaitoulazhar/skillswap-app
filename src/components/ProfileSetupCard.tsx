@@ -2,49 +2,65 @@
 
 import { useEffect, useState } from "react";
 
+const PROFILE_KEYS = ["skillswap_profile", "skillswap_profile_v1"];
+
 export function ProfileSetupCard() {
-  const [displayName, setDisplayName] = useState("Guest Swapper");
-  const [bio, setBio] = useState("Pro Swapper — UI/UX aur AI workflows.");
-  const [skills, setSkills] = useState("Next.js, UI/UX, Roman Urdu Copy");
-  const [offeringSkill, setOfferingSkill] = useState("Figma & UI Design");
-  const [lookingForSkill, setLookingForSkill] = useState("Python Automation");
-  const [availability, setAvailability] = useState("Weekends / Evening");
+  const [displayName, setDisplayName] = useState("");
+  const [bio, setBio] = useState("");
+  const [skills, setSkills] = useState("");
+  const [offeringSkill, setOfferingSkill] = useState("");
+  const [lookingForSkill, setLookingForSkill] = useState("");
+  const [availability, setAvailability] = useState("");
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem("skillswap_profile");
-      if (!raw) return;
-      const data = JSON.parse(raw);
-      if (data.displayName) setDisplayName(data.displayName);
-      if (data.bio) setBio(data.bio);
-      if (data.skills) setSkills(data.skills);
-      if (data.offeringSkill) setOfferingSkill(data.offeringSkill);
-      if (data.lookingForSkill) setLookingForSkill(data.lookingForSkill);
-      if (data.availability) setAvailability(data.availability);
+      for (const key of PROFILE_KEYS) {
+        const raw = window.localStorage.getItem(key);
+        if (!raw) continue;
+        const data = JSON.parse(raw) as Record<string, unknown>;
+        if (typeof data.displayName === "string") setDisplayName(data.displayName);
+        if (typeof data.bio === "string") setBio(data.bio);
+        if (typeof data.skills === "string") setSkills(data.skills);
+        if (typeof data.offeringSkill === "string") setOfferingSkill(data.offeringSkill);
+        if (typeof data.lookingForSkill === "string") setLookingForSkill(data.lookingForSkill);
+        if (typeof data.availability === "string") setAvailability(data.availability);
+        break;
+      }
     } catch {
       // ignore invalid JSON
     }
   }, []);
 
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
+  const persistProfile = (next: {
+    displayName: string;
+    bio: string;
+    skills: string;
+    offeringSkill: string;
+    lookingForSkill: string;
+    availability: string;
+  }) => {
     try {
-      window.localStorage.setItem(
-        "skillswap_profile",
-        JSON.stringify({
-          displayName,
-          bio,
-          skills,
-          offeringSkill,
-          lookingForSkill,
-          availability,
-        })
-      );
+      const payload = JSON.stringify(next);
+      for (const key of PROFILE_KEYS) {
+        window.localStorage.setItem(key, payload);
+      }
       window.dispatchEvent(new Event("skillswap:profile-updated"));
     } catch {
       // ignore storage errors
     }
+  };
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    persistProfile({
+      displayName: displayName.trim(),
+      bio: bio.trim(),
+      skills: skills.trim(),
+      offeringSkill: offeringSkill.trim(),
+      lookingForSkill: lookingForSkill.trim(),
+      availability: availability.trim(),
+    });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -71,6 +87,7 @@ export function ProfileSetupCard() {
           type="text"
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
+          placeholder="Apna naam likho (e.g. Zaitoul Azhar)"
           className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
         />
       </div>
@@ -83,6 +100,7 @@ export function ProfileSetupCard() {
           rows={3}
           value={bio}
           onChange={(e) => setBio(e.target.value)}
+          placeholder="Apne baare mein likho (e.g. Graphic Designer, Canva & Blogs)"
           className="w-full resize-y rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
         />
       </div>
@@ -95,6 +113,7 @@ export function ProfileSetupCard() {
           type="text"
           value={skills}
           onChange={(e) => setSkills(e.target.value)}
+          placeholder="e.g. Canva Design, Blog Writing, Video Editing"
           className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
         />
       </div>
@@ -108,6 +127,7 @@ export function ProfileSetupCard() {
             type="text"
             value={offeringSkill}
             onChange={(e) => setOfferingSkill(e.target.value)}
+            placeholder="Jo skill tum de sakte ho"
             className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
           />
         </div>
@@ -120,6 +140,7 @@ export function ProfileSetupCard() {
             type="text"
             value={lookingForSkill}
             onChange={(e) => setLookingForSkill(e.target.value)}
+            placeholder="Jo skill tum chahte ho"
             className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
           />
         </div>
@@ -132,6 +153,7 @@ export function ProfileSetupCard() {
             type="text"
             value={availability}
             onChange={(e) => setAvailability(e.target.value)}
+            placeholder="e.g. Weekends / Evening"
             className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--accent)]"
           />
         </div>

@@ -5,13 +5,13 @@ import { useEffect, useState } from "react";
 const SETTINGS_KEY = "skillswap_settings_v1";
 
 type SettingsState = {
-  autoTranslateVoice: boolean;
+  onDemandVoiceTranslation: boolean;
   dmNotifications: boolean;
   showOnlineStatus: boolean;
 };
 
 const defaultSettings: SettingsState = {
-  autoTranslateVoice: true,
+  onDemandVoiceTranslation: true,
   dmNotifications: true,
   showOnlineStatus: true,
 };
@@ -59,17 +59,20 @@ export default function SettingsPage() {
         <div className="flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
           <div>
             <h2 className="text-sm font-semibold text-[var(--text-main)]">
-              Auto Voice Transcript &amp; Translation
+              Voice Translation Button (See Translation)
             </h2>
             <p className="text-xs text-[var(--text-muted)]">
-              Urdu ya English voice message aaye to waveform ke neeche text khud dikhe.
+              Text khud nahi khulega — See Translation par click karne par hi translation dikhegi.
             </p>
           </div>
           <input
             type="checkbox"
-            checked={settings.autoTranslateVoice}
+            checked={settings.onDemandVoiceTranslation}
             onChange={(e) =>
-              setSettings((prev) => ({ ...prev, autoTranslateVoice: e.target.checked }))
+              setSettings((prev) => ({
+                ...prev,
+                onDemandVoiceTranslation: e.target.checked,
+              }))
             }
             className="h-4 w-4 accent-[#7c5cff]"
           />

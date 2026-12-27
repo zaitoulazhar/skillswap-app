@@ -19,6 +19,8 @@ export function VoiceMessageBubble({
 }) {
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [showTranslation, setShowTranslation] = useState(false);
+  const [copied, setCopied] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<number | null>(null);
 
@@ -74,6 +76,17 @@ export function VoiceMessageBubble({
     }, 80);
   };
 
+  const handleCopy = async () => {
+    if (!transcript) return;
+    try {
+      await navigator.clipboard?.writeText(transcript);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
+
   const mins = Math.floor(durationSec / 60);
   const secs = String(Math.floor(durationSec % 60)).padStart(2, "0");
 
@@ -120,6 +133,36 @@ export function VoiceMessageBubble({
       </div>
 
       {transcript && (
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <button
+            type="button"
+            onClick={() => setShowTranslation((prev) => !prev)}
+            className={`rounded-md px-2.5 py-1 text-[10px] font-semibold transition ${
+              isMe
+                ? "bg-white/15 text-white hover:bg-white/25"
+                : "border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[#c4b5fd] hover:border-[#7c5cff]"
+            }`}
+          >
+            {showTranslation ? "Hide Translation" : "See Translation"}
+          </button>
+
+          {showTranslation && (
+            <button
+              type="button"
+              onClick={handleCopy}
+              className={`rounded-md px-2 py-1 text-[10px] font-semibold transition ${
+                isMe
+                  ? "bg-white/15 text-white hover:bg-white/25"
+                  : "border border-[var(--border-subtle)] bg-[var(--bg-main)] text-emerald-300 hover:border-emerald-400"
+              }`}
+            >
+              {copied ? "Copied" : "Copy"}
+            </button>
+          )}
+        </div>
+      )}
+
+      {transcript && showTranslation && (
         <p
           className={`border-t pt-1.5 text-[11px] leading-snug ${
             isMe
