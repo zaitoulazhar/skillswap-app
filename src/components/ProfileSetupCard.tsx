@@ -14,6 +14,29 @@ type StoredProfile = {
 
 const KEYS = ["skillswap_profile", "skillswap_profile_v1"] as const;
 
+const BIO_OPTIONS = [
+  "Graphic Designer — Canva, Photoshop aur Blogs",
+  "Frontend Developer — React aur Next.js",
+  "UI/UX Designer — Figma aur Wireframes",
+  "Video Editor — Premiere Pro aur Reels",
+  "AI & Python Student — Automation aur Models",
+  "Content Writer & SEO — Articles aur Copy",
+  "Others",
+] as const;
+
+const SKILL_OPTIONS = [
+  "Graphic Design",
+  "UI/UX & Figma",
+  "Next.js & React",
+  "Node.js",
+  "Python & AI",
+  "Video Editing",
+  "SEO & Copywriting",
+  "Flutter",
+  "Canva & Blog Writing",
+  "Others",
+] as const;
+
 function readProfile(): StoredProfile {
   if (typeof window === "undefined") return {};
   try {
@@ -26,6 +49,83 @@ function readProfile(): StoredProfile {
     // Ignore storage read errors
   }
   return {};
+}
+
+function DropdownWithOthers({
+  label,
+  value,
+  onChange,
+  options,
+  placeholder,
+  multiline = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (next: string) => void;
+  options: readonly string[];
+  placeholder: string;
+  multiline?: boolean;
+}) {
+  const isPreset = options.includes(value);
+  const [mode, setMode] = useState<"preset" | "others">(
+    value && !isPreset ? "others" : "preset"
+  );
+
+  useEffect(() => {
+    if (value && !options.includes(value)) {
+      setMode("others");
+    } else if (!value) {
+      setMode("preset");
+    }
+  }, [value, options]);
+
+  return (
+    <div className="space-y-1.5">
+      <label className="text-xs font-medium text-[var(--text-main)]">
+        {label}
+      </label>
+      <select
+        value={mode === "others" ? "Others" : isPreset ? value : ""}
+        onChange={(e) => {
+          const picked = e.target.value;
+          if (picked === "Others") {
+            setMode("others");
+            if (isPreset) onChange("");
+          } else {
+            setMode("preset");
+            onChange(picked);
+          }
+        }}
+        className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
+      >
+        <option value="">Option chunein</option>
+        {options.map((opt) => (
+          <option key={opt} value={opt}>
+            {opt}
+          </option>
+        ))}
+      </select>
+
+      {mode === "others" &&
+        (multiline ? (
+          <textarea
+            rows={3}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            className="mt-2 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
+          />
+        ) : (
+          <input
+            type="text"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            className="mt-2 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
+          />
+        ))}
+    </div>
+  );
 }
 
 export function ProfileSetupCard() {
@@ -151,52 +251,50 @@ export function ProfileSetupCard() {
         />
       </div>
 
-      <div className="space-y-1.5">
-        <label className="text-xs font-medium text-[var(--text-main)]">Bio</label>
-        <textarea
-          rows={3}
-          value={bio}
-          onChange={(e) => setBio(e.target.value)}
-          placeholder="Apne mutalliq likhein (maslan Graphic Designer, Canva aur Blogs)"
-          className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
-        />
-      </div>
+      <DropdownWithOthers
+        label="Bio"
+        value={bio}
+        onChange={setBio}
+        options={BIO_OPTIONS}
+        placeholder="Apna bio yahan likhein"
+        multiline
+      />
 
-      <div className="space-y-1.5">
-        <label className="text-xs font-medium text-[var(--text-main)]">
-          Skills (comma se alag likhein)
-        </label>
-        <input
-          type="text"
-          value={skills}
-          onChange={(e) => setSkills(e.target.value)}
-          placeholder="maslan Canva Design, Blog Writing, Video Editing"
-          className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
-        />
-      </div>
+      <DropdownWithOthers
+        label="Skills"
+        value={skills}
+        onChange={setSkills}
+        options={SKILL_OPTIONS}
+        placeholder="Apni skill yahan likhein"
+      />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <input
-          type="text"
+        <DropdownWithOthers
+          label="Offering Skill"
           value={offeringSkill}
-          onChange={(e) => setOfferingSkill(e.target.value)}
+          onChange={setOfferingSkill}
+          options={SKILL_OPTIONS}
           placeholder="Jo skill aap faraham kar sakte hain"
-          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
         />
-        <input
-          type="text"
+        <DropdownWithOthers
+          label="Looking For"
           value={lookingFor}
-          onChange={(e) => setLookingFor(e.target.value)}
+          onChange={setLookingFor}
+          options={SKILL_OPTIONS}
           placeholder="Jo skill aap seekhna chahte hain"
-          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
         />
-        <input
-          type="text"
-          value={availability}
-          onChange={(e) => setAvailability(e.target.value)}
-          placeholder="maslan Weekends / Evening"
-          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
-        />
+        <div className="space-y-1.5">
+          <label className="text-xs font-medium text-[var(--text-main)]">
+            Availability
+          </label>
+          <input
+            type="text"
+            value={availability}
+            onChange={(e) => setAvailability(e.target.value)}
+            placeholder="maslan Weekends / Evening"
+            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
+          />
+        </div>
       </div>
 
       <div className="flex items-center justify-end gap-3">
