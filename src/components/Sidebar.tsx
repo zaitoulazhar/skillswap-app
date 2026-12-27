@@ -14,13 +14,79 @@ const navItems = [
   { href: "/settings", label: "Settings", icon: "⚙" },
 ];
 
+const DEFAULT_NAME = "Guest Swapper";
+
+const PROFILE_KEYS = [
+  "skillswap_profile_v1",
+  "skillswap_profile",
+  "skillswap_user",
+  "profile_data",
+  "user_profile",
+  "displayName",
+];
+
+function getInitials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "GS";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function readSavedName(): string {
+  if (typeof window === "undefined") return DEFAULT_NAME;
+
+  for (const key of PROFILE_KEYS) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) continue;
+
+      if (raw.trim().startsWith("{")) {
+        const parsed = JSON.parse(raw) as Record<string, unknown>;
+        const candidate =
+          parsed.displayName ??
+          parsed.display_name ??
+          parsed.name ??
+          parsed.fullName ??
+          parsed.username;
+        if (typeof candidate === "string" && candidate.trim()) {
+          return candidate.trim();
+        }
+      } else if (raw.trim()) {
+        return raw.trim();
+      }
+    } catch {
+      // Ignore malformed storage entries
+    }
+  }
+
+  return DEFAULT_NAME;
+}
+
 export function Sidebar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileName, setProfileName] = useState(DEFAULT_NAME);
 
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const syncProfile = () => {
+      setProfileName(readSavedName());
+    };
+
+    syncProfile();
+    window.addEventListener("storage", syncProfile);
+    window.addEventListener("skillswap:profile-updated", syncProfile);
+
+    return () => {
+      window.removeEventListener("storage", syncProfile);
+      window.removeEventListener("skillswap:profile-updated", syncProfile);
+    };
+  }, [pathname]);
+
+  const initials = getInitials(profileName);
 
   const NavLinks = ({ onNavigate }: { onNavigate?: () => void }) => (
     <nav className="space-y-1.5">
@@ -116,11 +182,11 @@ export function Sidebar() {
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3.5">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-bold text-[#a78bfa]">
-                  ZA
+                  {initials}
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-xs font-semibold text-[var(--text-main)]">
-                    Zain Ahmed
+                    {profileName}
                   </p>
                   <p className="truncate text-[11px] text-emerald-400">
                     ● Pro Swapper • 4.9★
@@ -174,11 +240,11 @@ export function Sidebar() {
 
             <div className="mt-4 flex items-center gap-3 border-t border-white/5 pt-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7c5cff]/30 to-[#38bdf8]/20 text-xs font-bold text-[#c4b5fd] ring-1 ring-white/10">
-                ZA
+                {initials}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-semibold text-[var(--text-main)]">
-                  Zain Ahmed
+                  {profileName}
                 </p>
                 <p className="truncate text-[11px] text-emerald-400">
                   ● Pro Swapper • 4.9★

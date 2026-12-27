@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 export function ProfileSetupCard() {
+  window.dispatchEvent(new Event("skillswap:profile-updated"));
   const [displayName, setDisplayName] = useState("Zain Ahmed");
   const [bio, setBio] = useState("Pro Swapper — UI/UX aur AI workflows.");
   const [skills, setSkills] = useState("Next.js, UI/UX, Roman Urdu Copy");
