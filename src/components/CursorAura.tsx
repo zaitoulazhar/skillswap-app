@@ -10,7 +10,7 @@ type Spark = {
   life: number;
   maxLife: number;
   size: number;
-  tint: string;
+  color: string;
 };
 
 export function CursorAura() {
@@ -36,34 +36,34 @@ export function CursorAura() {
     const target = { x: width * 0.5, y: height * 0.35 };
     const pos = { x: target.x, y: target.y };
     const sparks: Spark[] = [];
-    let lastSparkTime = 0;
+    let lastSpawn = 0;
     let rafId = 0;
 
-    const palette = [
-      "rgba(248, 250, 252, 0.95)",
-      "rgba(148, 163, 184, 0.9)",
-      "rgba(56, 189, 248, 0.85)",
-      "rgba(52, 211, 153, 0.8)",
+    const colors = [
+      "rgba(250, 250, 250, 0.95)",
+      "rgba(212, 212, 216, 0.9)",
+      "rgba(161, 161, 170, 0.85)",
+      "rgba(16, 185, 129, 0.75)",
     ];
 
-    const spawnGlitter = (x: number, y: number, count: number) => {
+    const addSparks = (x: number, y: number, count: number) => {
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const speed = 0.4 + Math.random() * 1.9;
-        const maxLife = 22 + Math.random() * 24;
+        const speed = 0.35 + Math.random() * 1.6;
+        const maxLife = 20 + Math.random() * 22;
         sparks.push({
           x,
           y,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.35,
+          vy: Math.sin(angle) * speed - 0.3,
           life: maxLife,
           maxLife,
-          size: 1 + Math.random() * 2.2,
-          tint: palette[Math.floor(Math.random() * palette.length)],
+          size: 1 + Math.random() * 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
         });
       }
-      if (sparks.length > 140) {
-        sparks.splice(0, sparks.length - 140);
+      if (sparks.length > 120) {
+        sparks.splice(0, sparks.length - 120);
       }
     };
 
@@ -71,14 +71,14 @@ export function CursorAura() {
       target.x = e.clientX;
       target.y = e.clientY;
       const now = performance.now();
-      if (now - lastSparkTime > 24) {
-        spawnGlitter(e.clientX, e.clientY, 2);
-        lastSparkTime = now;
+      if (now - lastSpawn > 26) {
+        addSparks(e.clientX, e.clientY, 2);
+        lastSpawn = now;
       }
     };
 
     const onDown = (e: PointerEvent) => {
-      spawnGlitter(e.clientX, e.clientY, 12);
+      addSparks(e.clientX, e.clientY, 10);
     };
 
     const onResize = () => {
@@ -90,14 +90,12 @@ export function CursorAura() {
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("resize", onResize);
 
-    const tick = () => {
-      pos.x += (target.x - pos.x) * 0.16;
-      pos.y += (target.y - pos.y) * 0.16;
-
-      ring.style.transform = `translate3d(${pos.x - 22}px, ${pos.y - 22}px, 0)`;
+    const render = () => {
+      pos.x += (target.x - pos.x) * 0.15;
+      pos.y += (target.y - pos.y) * 0.15;
+      ring.style.transform = `translate3d(${pos.x - 20}px, ${pos.y - 20}px, 0)`;
 
       ctx.clearRect(0, 0, width, height);
-
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
         s.x += s.vx;
@@ -114,23 +112,19 @@ export function CursorAura() {
         const alpha = s.life / s.maxLife;
         ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = s.tint;
-        ctx.shadowColor = "rgba(226, 232, 240, 0.7)";
-        ctx.shadowBlur = 8;
-
-        // Crisp 4-point diamond glitter
+        ctx.fillStyle = s.color;
         ctx.translate(s.x, s.y);
         ctx.rotate(Math.PI / 4);
-        const r = s.size * (0.6 + alpha * 0.8);
-        ctx.fillRect(-r, -r * 0.35, r * 2, r * 0.7);
-        ctx.fillRect(-r * 0.35, -r, r * 0.7, r * 2);
+        const r = s.size * (0.65 + alpha * 0.7);
+        ctx.fillRect(-r, -r * 0.32, r * 2, r * 0.64);
+        ctx.fillRect(-r * 0.32, -r, r * 0.64, r * 2);
         ctx.restore();
       }
 
-      rafId = window.requestAnimationFrame(tick);
+      rafId = window.requestAnimationFrame(render);
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    rafId = window.requestAnimationFrame(render);
 
     return () => {
       window.cancelAnimationFrame(rafId);
@@ -145,7 +139,7 @@ export function CursorAura() {
       <canvas ref={canvasRef} className="h-full w-full" />
       <div
         ref={ringRef}
-        className="fixed left-0 top-0 h-11 w-11 rounded-full border border-slate-200/35 bg-gradient-to-tr from-sky-400/10 via-white/10 to-transparent shadow-[0_0_28px_rgba(226,232,240,0.18)] backdrop-blur-[1px] transition-opacity duration-200"
+        className="fixed left-0 top-0 h-10 w-10 rounded-full border border-zinc-200/35 bg-white/[0.04] shadow-[0_0_24px_rgba(244,244,245,0.14)] backdrop-blur-[1px]"
       />
     </div>
   );

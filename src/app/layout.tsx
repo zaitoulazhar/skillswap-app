@@ -15,7 +15,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
-      <body className="bg-luxury-mesh min-h-dvh w-full overflow-x-hidden text-[var(--text-main)] antialiased selection:bg-sky-400/25">
+      <body className="bg-sovereign-surface min-h-dvh w-full overflow-x-hidden text-[var(--text-main)] antialiased selection:bg-white/20">
         <LaunchGate />
         <CursorAura />
 
@@ -23,19 +23,19 @@ export default function RootLayout({
           <Sidebar />
 
           <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
-            <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#06080d]/80 px-4 py-3 backdrop-blur-xl md:px-8">
+            <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#07080b]/85 px-4 py-3 backdrop-blur-xl md:px-8">
               <div className="flex items-center gap-2.5">
                 <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                   Live
                 </span>
-                <span className="hidden text-xs text-slate-400 sm:inline">
+                <span className="hidden text-xs text-zinc-400 sm:inline">
                   Learn. Share. Grow Together.
                 </span>
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="hidden rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-slate-200 sm:inline-flex">
+                <span className="hidden rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-xs font-medium text-zinc-200 sm:inline-flex">
                   ⚡ 1,420 Credits
                 </span>
                 <ThemeToggle />

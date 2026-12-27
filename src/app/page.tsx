@@ -163,23 +163,25 @@ export default function HomePage() {
 
   return (
     <div className="space-y-6">
-      <section className="glass-card rounded-3xl p-6 md:p-8">
+      <section className="platinum-card rounded-3xl p-6 md:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
-            <div className="hidden rounded-2xl border border-white/10 bg-white/[0.04] p-2 sm:block">
+            <div className="hidden rounded-2xl border border-white/15 bg-black/40 p-2 sm:block">
               <BrandLogo
                 sizeClass="h-14 w-14"
                 priorityLabel="SkillSwap Ai logo"
               />
             </div>
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-sky-300">{TAGLINE}</p>
+              <p className="text-xs font-medium tracking-wide text-zinc-300">
+                {TAGLINE}
+              </p>
               <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 Explore Matches
               </h1>
-              <p className="max-w-2xl text-sm text-slate-300">
-                Verified students aur builders ke saath direct skills exchange
-                karein — design, engineering, AI aur growth ek hi jagah.
+              <p className="max-w-2xl text-sm text-zinc-400">
+                Verified builders aur university talent ke saath direct skill
+                exchange — clean proof of work, zero friction.
               </p>
             </div>
           </div>
@@ -190,7 +192,7 @@ export default function HomePage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Skill, university ya naam..."
-              className="w-full rounded-xl border border-white/10 bg-[#090d14] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sky-400/60"
+              className="w-full rounded-xl border border-white/12 bg-black/45 px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none transition focus:border-white/40"
             />
             <button
               type="button"
@@ -198,7 +200,7 @@ export default function HomePage() {
               className={`shrink-0 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
                 onlyOnline
                   ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-300"
-                  : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-white/25"
+                  : "border-white/12 bg-white/[0.05] text-zinc-200 hover:border-white/30"
               }`}
             >
               {onlyOnline ? "Online ✓" : "All"}
@@ -207,22 +209,22 @@ export default function HomePage() {
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/10 pt-5 sm:grid-cols-4">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.025] px-4 py-3">
-            <p className="text-xs text-slate-400">Matches</p>
+          <div className="rounded-2xl border border-white/10 bg-black/35 px-4 py-3">
+            <p className="text-xs text-zinc-400">Matches</p>
             <p className="mt-1 text-lg font-bold text-white">{matches.length}</p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.025] px-4 py-3">
-            <p className="text-xs text-slate-400">Online Now</p>
+          <div className="rounded-2xl border border-white/10 bg-black/35 px-4 py-3">
+            <p className="text-xs text-zinc-400">Online Now</p>
             <p className="mt-1 text-lg font-bold text-emerald-400">
               {onlineCount}
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.025] px-4 py-3">
-            <p className="text-xs text-slate-400">Avg Match</p>
-            <p className="mt-1 text-lg font-bold text-sky-300">{avgMatch}%</p>
+          <div className="rounded-2xl border border-white/10 bg-black/35 px-4 py-3">
+            <p className="text-xs text-zinc-400">Avg Match</p>
+            <p className="mt-1 text-lg font-bold text-zinc-100">{avgMatch}%</p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.025] px-4 py-3">
-            <p className="text-xs text-slate-400">Requests Sent</p>
+          <div className="rounded-2xl border border-white/10 bg-black/35 px-4 py-3">
+            <p className="text-xs text-zinc-400">Requests Sent</p>
             <p className="mt-1 text-lg font-bold text-white">
               {requestedIds.length}
             </p>
@@ -243,7 +245,7 @@ export default function HomePage() {
           return (
             <article
               key={peer.id}
-              className="glass-card flex flex-col justify-between rounded-2xl p-5 transition hover:border-white/20"
+              className="platinum-card flex flex-col justify-between rounded-2xl p-5 transition hover:border-white/25"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
@@ -251,29 +253,29 @@ export default function HomePage() {
                     <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-xs font-bold text-white">
                       {peer.initials}
                       {peer.online && (
-                        <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0c1018] bg-emerald-400" />
+                        <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0e1015] bg-emerald-400" />
                       )}
                     </div>
                     <div>
                       <h2 className="text-sm font-semibold text-white">
                         {peer.name}
                       </h2>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-zinc-400">
                         {peer.university} • {peer.role}
                       </p>
                     </div>
                   </div>
-                  <span className="rounded-lg border border-sky-400/25 bg-sky-400/10 px-2 py-0.5 text-xs font-semibold text-sky-300">
+                  <span className="rounded-lg border border-white/15 bg-white/[0.07] px-2 py-0.5 text-xs font-semibold text-zinc-100">
                     {peer.matchScore}%
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#080c13] px-3.5 py-2.5 text-xs">
+                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black/40 px-3.5 py-2.5 text-xs">
                   <span className="font-medium text-emerald-400">
                     {peer.offers}
                   </span>
-                  <span className="text-slate-500">⇄</span>
-                  <span className="font-medium text-sky-300">{peer.wants}</span>
+                  <span className="text-zinc-500">⇄</span>
+                  <span className="font-medium text-zinc-200">{peer.wants}</span>
                 </div>
               </div>
 
@@ -281,7 +283,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setActivePeer(peer)}
-                  className="flex-1 rounded-xl bg-white py-2 text-xs font-semibold text-slate-950 transition hover:bg-slate-200"
+                  className="flex-1 rounded-xl bg-white py-2 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200"
                 >
                   Message
                 </button>
@@ -291,8 +293,8 @@ export default function HomePage() {
                   onClick={() => handleSwapRequest(peer)}
                   className={`rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
                     isRequested
-                      ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
-                      : "border-white/15 bg-white/[0.04] text-white hover:border-sky-400/50"
+                      ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
+                      : "border-white/15 bg-white/[0.05] text-white hover:border-white/35"
                   }`}
                 >
                   {isRequested ? "Requested ✓" : "Swap"}
