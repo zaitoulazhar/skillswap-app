@@ -19,22 +19,22 @@ type Spark = {
 
 const CURSOR_KEY = "skillswap_cursor_v1";
 
-const PALETTE = [
+const STAR_PALETTE = [
   {
-    color: "radial-gradient(circle, #ffffff 0%, #38bdf8 55%, #6366f1 100%)",
+    color: "linear-gradient(135deg, #ffffff 0%, #38bdf8 55%, #6366f1 100%)",
     glow: "rgba(56, 189, 248, 0.95)",
   },
   {
-    color: "radial-gradient(circle, #ffffff 0%, #c084fc 55%, #7e22ce 100%)",
+    color: "linear-gradient(135deg, #ffffff 0%, #c084fc 55%, #7e22ce 100%)",
     glow: "rgba(192, 132, 252, 0.95)",
   },
   {
-    color: "radial-gradient(circle, #ffffff 0%, #34d399 55%, #0ea5e9 100%)",
-    glow: "rgba(52, 211, 153, 0.9)",
+    color: "linear-gradient(135deg, #ffffff 0%, #34d399 55%, #0ea5e9 100%)",
+    glow: "rgba(52, 211, 153, 0.92)",
   },
   {
-    color: "radial-gradient(circle, #ffffff 0%, #f472b6 55%, #a855f7 100%)",
-    glow: "rgba(244, 114, 182, 0.9)",
+    color: "linear-gradient(135deg, #ffffff 0%, #f472b6 55%, #a855f7 100%)",
+    glow: "rgba(244, 114, 182, 0.92)",
   },
 ];
 
@@ -80,27 +80,32 @@ export function AuroraCursor() {
 
       if (!config.sparks) return;
       const now = performance.now();
-      if (now - lastSparkAt < 32) return;
+      if (now - lastSparkAt < 22) return;
       lastSparkAt = now;
 
-      const palette = PALETTE[sparkId % PALETTE.length];
-      const id = ++sparkId;
-      const jitterX = (Math.random() - 0.5) * 14;
-      const jitterY = (Math.random() - 0.5) * 14;
-      const spark: Spark = {
-        id,
-        x: e.clientX + jitterX,
-        y: e.clientY + jitterY,
-        size: 5 + Math.random() * 6,
-        dx: (Math.random() - 0.5) * 28,
-        color: palette.color,
-        glow: palette.glow,
-      };
+      const burstCount = Math.random() > 0.45 ? 2 : 1;
+      const nextBatch: Spark[] = [];
 
-      setSparks((prev) => [...prev.slice(-22), spark]);
+      for (let i = 0; i < burstCount; i += 1) {
+        const palette = STAR_PALETTE[(sparkId + i) % STAR_PALETTE.length];
+        const id = ++sparkId;
+        nextBatch.push({
+          id,
+          x: e.clientX + (Math.random() - 0.5) * 22,
+          y: e.clientY + (Math.random() - 0.5) * 22,
+          size: 8 + Math.random() * 9,
+          dx: (Math.random() - 0.5) * 34,
+          color: palette.color,
+          glow: palette.glow,
+        });
+      }
+
+      setSparks((prev) => [...prev.slice(-34), ...nextBatch]);
+
+      const ids = nextBatch.map((s) => s.id);
       window.setTimeout(() => {
-        setSparks((prev) => prev.filter((item) => item.id !== id));
-      }, 680);
+        setSparks((prev) => prev.filter((item) => !ids.includes(item.id)));
+      }, 740);
     };
 
     window.addEventListener("pointermove", handleMove, { passive: true });
