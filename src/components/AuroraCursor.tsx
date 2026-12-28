@@ -23,11 +23,11 @@ type Particle = {
 
 const CURSOR_KEY = "skillswap_cursor_v1";
 
-const SOFT_COLORS = [
-  { color: "rgba(139, 92, 246, 0.76)", glow: "rgba(124, 58, 237, 0.34)" }, // muted violet
-  { color: "rgba(96, 165, 250, 0.74)", glow: "rgba(56, 189, 248, 0.32)" }, // muted sky-blue
-  { color: "rgba(45, 212, 191, 0.72)", glow: "rgba(20, 184, 166, 0.30)" }, // muted teal
-  { color: "rgba(148, 163, 184, 0.56)", glow: "rgba(100, 116, 139, 0.20)" }, // soft slate mist
+const BRIGHT_COLORS = [
+  { color: "rgba(196, 181, 253, 0.98)", glow: "rgba(139, 92, 246, 0.78)" }, // bright violet
+  { color: "rgba(125, 211, 252, 0.98)", glow: "rgba(56, 189, 248, 0.75)" }, // bright sky-blue
+  { color: "rgba(94, 234, 212, 0.96)", glow: "rgba(45, 212, 191, 0.70)" },  // bright teal
+  { color: "rgba(244, 114, 182, 0.92)", glow: "rgba(192, 132, 252, 0.65)" }, // soft aurora pink-purple
 ];
 
 function readCursorConfig(): CursorConfig {
@@ -49,7 +49,7 @@ function drawFourPointStar(
   x: number,
   y: number,
   radius: number,
-  innerRatio = 0.22
+  innerRatio = 0.24
 ) {
   const inner = radius * innerRatio;
   ctx.beginPath();
@@ -124,20 +124,20 @@ export function AuroraCursor() {
 
     const spawnParticles = (x: number, y: number, count: number) => {
       for (let i = 0; i < count; i += 1) {
-        if (particles.length > 65) particles.shift();
-        const palette = SOFT_COLORS[Math.floor(Math.random() * SOFT_COLORS.length)];
+        if (particles.length > 90) particles.shift();
+        const palette = BRIGHT_COLORS[Math.floor(Math.random() * BRIGHT_COLORS.length)];
         const angle = Math.random() * Math.PI * 2;
-        const speed = 0.08 + Math.random() * 0.34;
-        const isDot = Math.random() < 0.28;
+        const speed = 0.14 + Math.random() * 0.45;
+        const isDot = Math.random() < 0.18;
 
         particles.push({
-          x: x + (Math.random() - 0.5) * 28,
-          y: y + (Math.random() - 0.5) * 28,
+          x: x + (Math.random() - 0.5) * 32,
+          y: y + (Math.random() - 0.5) * 32,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.14,
-          size: isDot ? 1.2 + Math.random() * 1.2 : 3.8 + Math.random() * 4.8,
+          vy: Math.sin(angle) * speed - 0.22,
+          size: isDot ? 2.2 + Math.random() * 1.6 : 7.5 + Math.random() * 8.5,
           life: 0,
-          maxLife: 70 + Math.random() * 55,
+          maxLife: 65 + Math.random() * 45,
           color: palette.color,
           glow: palette.glow,
           twinklePhase: Math.random() * Math.PI * 2,
@@ -156,11 +156,11 @@ export function AuroraCursor() {
       const now = performance.now();
       const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
 
-      if (dist > 11 && now - lastSpawn > 32) {
+      if (dist > 8 && now - lastSpawn > 22) {
         lastX = e.clientX;
         lastY = e.clientY;
         lastSpawn = now;
-        const count = dist > 40 ? 3 : 2;
+        const count = dist > 30 ? 4 : 2;
         spawnParticles(e.clientX, e.clientY, count);
       }
     };
@@ -168,11 +168,11 @@ export function AuroraCursor() {
     window.addEventListener("pointermove", handleMove, { passive: true });
 
     const render = (now: number) => {
-      glowX += (targetGlowX - glowX) * 0.12;
-      glowY += (targetGlowY - glowY) * 0.12;
+      glowX += (targetGlowX - glowX) * 0.14;
+      glowY += (targetGlowY - glowY) * 0.14;
 
       if (glowRef.current) {
-        glowRef.current.style.transform = `translate3d(${glowX - 170}px, ${glowY - 170}px, 0)`;
+        glowRef.current.style.transform = `translate3d(${glowX - 180}px, ${glowY - 180}px, 0)`;
       }
 
       ctx.clearRect(0, 0, width, height);
@@ -187,20 +187,20 @@ export function AuroraCursor() {
         }
 
         const progress = p.life / p.maxLife;
-        const fadeIn = Math.min(progress / 0.24, 1);
-        const fadeOut = Math.pow(1 - progress, 1.9);
-        const twinkle = 0.82 + 0.18 * Math.sin(now * 0.0045 + p.twinklePhase);
-        const alpha = fadeIn * fadeOut * twinkle * 0.62;
+        const fadeIn = Math.min(progress / 0.16, 1);
+        const fadeOut = Math.pow(1 - progress, 1.55);
+        const twinkle = 0.85 + 0.15 * Math.sin(now * 0.006 + p.twinklePhase);
+        const alpha = fadeIn * fadeOut * twinkle * 0.96;
 
         p.x += p.vx;
         p.y += p.vy;
-        p.vx *= 0.988;
-        p.vy *= 0.988;
+        p.vx *= 0.985;
+        p.vy *= 0.985;
 
         ctx.save();
         ctx.globalAlpha = Math.max(0, alpha);
         ctx.shadowColor = p.glow;
-        ctx.shadowBlur = p.isDot ? 5 : 11;
+        ctx.shadowBlur = p.isDot ? 8 : 16;
         ctx.fillStyle = p.color;
 
         if (p.isDot) {
@@ -208,8 +208,8 @@ export function AuroraCursor() {
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          const scale = 0.6 + 0.4 * Math.sin(progress * Math.PI);
-          drawFourPointStar(ctx, p.x, p.y, p.size * scale, 0.22);
+          const scale = 0.72 + 0.42 * Math.sin(progress * Math.PI);
+          drawFourPointStar(ctx, p.x, p.y, p.size * scale, 0.24);
           ctx.fill();
         }
 
@@ -234,11 +234,11 @@ export function AuroraCursor() {
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 overflow-hidden">
       <div
         ref={glowRef}
-        className="h-[340px] w-[340px] rounded-full opacity-30 blur-3xl will-change-transform"
+        className="h-[360px] w-[360px] rounded-full opacity-40 blur-3xl will-change-transform"
         style={{
           transform: "translate3d(-300px, -300px, 0)",
           background:
-            "radial-gradient(circle, rgba(124,58,237,0.18) 0%, rgba(45,212,191,0.10) 45%, transparent 72%)",
+            "radial-gradient(circle, rgba(139,92,246,0.28) 0%, rgba(56,189,248,0.16) 45%, transparent 72%)",
         }}
       />
       <canvas ref={canvasRef} className="fixed inset-0 h-full w-full" />
