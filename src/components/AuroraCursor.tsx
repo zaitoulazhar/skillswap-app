@@ -1,41 +1,34 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type CursorConfig = {
   enabled: boolean;
   sparks: boolean;
 };
 
-type Spark = {
-  id: number;
+type Particle = {
   x: number;
   y: number;
+  vx: number;
+  vy: number;
   size: number;
-  dx: number;
+  alpha: number;
+  life: number;
+  maxLife: number;
   color: string;
   glow: string;
+  twinklePhase: number;
+  isDot: boolean;
 };
 
 const CURSOR_KEY = "skillswap_cursor_v1";
 
-const STAR_PALETTE = [
-  {
-    color: "linear-gradient(135deg, #ffffff 0%, #38bdf8 55%, #6366f1 100%)",
-    glow: "rgba(56, 189, 248, 0.95)",
-  },
-  {
-    color: "linear-gradient(135deg, #ffffff 0%, #c084fc 55%, #7e22ce 100%)",
-    glow: "rgba(192, 132, 252, 0.95)",
-  },
-  {
-    color: "linear-gradient(135deg, #ffffff 0%, #34d399 55%, #0ea5e9 100%)",
-    glow: "rgba(52, 211, 153, 0.92)",
-  },
-  {
-    color: "linear-gradient(135deg, #ffffff 0%, #f472b6 55%, #a855f7 100%)",
-    glow: "rgba(244, 114, 182, 0.92)",
-  },
+const SOFT_COLORS = [
+  { color: "rgba(167, 139, 250, 0.92)", glow: "rgba(139, 92, 246, 0.45)" },
+  { color: "rgba(125, 211, 252, 0.92)", glow: "rgba(56, 189, 248, 0.42)" },
+  { color: "rgba(94, 234, 212, 0.90)", glow: "rgba(45, 212, 191, 0.38)" },
+  { color: "rgba(148, 163, 184, 0.78)", glow: "rgba(100, 116, 139, 0.25)" },
 ];
 
 function readCursorConfig(): CursorConfig {
@@ -52,13 +45,39 @@ function readCursorConfig(): CursorConfig {
   }
 }
 
+function drawFourPointStar(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  innerRatio = 0.24
+) {
+  const inner = radius * innerRatio;
+  ctx.beginPath();
+  ctx.moveTo(x, y - radius);
+  ctx.quadraticCurveTo(x, y, x + inner, y);
+  ctx.quadraticCurveTo(x, y, x, y + radius);
+  ctx.quadraticCurveTo(x, y, x - inner, y);
+  ctx.quadraticCurveTo(x, y, x, y - radius);
+  ctx.closePath();
+}
+
 export function AuroraCursor() {
   const [config, setConfig] = useState<CursorConfig>({ enabled: true, sparks: true });
-  const [pos, setPos] = useState({ x: -240, y: -240 });
-  const [sparks, setSparks] = useState<Spark[]>([]);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const glowRef = useRef<HTMLDivElement | null>(null);
+  const configRef = useRef<CursorConfig>({ enabled: true, sparks: true });
 
   useEffect(() => {
-    const sync = () => setConfig(readCursorConfig());
+    configRef.current = config;
+  }, [config]);
+
+  useEffect(() => {
+    const sync = () => {
+      const next = readCursorConfig();
+      configRef.current = next;
+      setConfig(next);
+    };
     sync();
     window.addEventListener("skillswap:cursor-updated", sync);
     window.addEventListener("storage", sync);
@@ -71,72 +90,160 @@ export function AuroraCursor() {
   useEffect(() => {
     if (!config.enabled) return;
 
-    let sparkId = 0;
-    let lastSparkAt = 0;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let rafId = 0;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    const particles: Particle[] = [];
+    let lastX = -999;
+    let lastY = -999;
+    let lastSpawn = 0;
+    let targetGlowX = -300;
+    let targetGlowY = -300;
+    let glowX = -300;
+    let glowY = -300;
+
+    const spawnParticles = (x: number, y: number, count: number) => {
+      for (let i = 0; i < count; i += 1) {
+        if (particles.length > 75) particles.shift();
+        const palette = SOFT_COLORS[Math.floor(Math.random() * SOFT_COLORS.length)];
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.12 + Math.random() * 0.45;
+        const isDot = Math.random() < 0.22;
+
+        particles.push({
+          x: x + (Math.random() - 0.5) * 26,
+          y: y + (Math.random() - 0.5) * 26,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.18,
+          size: isDot ? 1.4 + Math.random() * 1.4 : 4.2 + Math.random() * 5.2,
+          alpha: 0,
+          life: 0,
+          maxLife: 58 + Math.random() * 48,
+          color: palette.color,
+          glow: palette.glow,
+          twinklePhase: Math.random() * Math.PI * 2,
+          isDot,
+        });
+      }
+    };
 
     const handleMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      setPos({ x: e.clientX, y: e.clientY });
+      targetGlowX = e.clientX;
+      targetGlowY = e.clientY;
 
-      if (!config.sparks) return;
+      if (!configRef.current.sparks) return;
+
       const now = performance.now();
-      if (now - lastSparkAt < 22) return;
-      lastSparkAt = now;
+      const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
 
-      const burstCount = Math.random() > 0.45 ? 2 : 1;
-      const nextBatch: Spark[] = [];
-
-      for (let i = 0; i < burstCount; i += 1) {
-        const palette = STAR_PALETTE[(sparkId + i) % STAR_PALETTE.length];
-        const id = ++sparkId;
-        nextBatch.push({
-          id,
-          x: e.clientX + (Math.random() - 0.5) * 22,
-          y: e.clientY + (Math.random() - 0.5) * 22,
-          size: 8 + Math.random() * 9,
-          dx: (Math.random() - 0.5) * 34,
-          color: palette.color,
-          glow: palette.glow,
-        });
+      if (dist > 10 && now - lastSpawn > 28) {
+        lastX = e.clientX;
+        lastY = e.clientY;
+        lastSpawn = now;
+        const count = dist > 36 ? 3 : 2;
+        spawnParticles(e.clientX, e.clientY, count);
       }
-
-      setSparks((prev) => [...prev.slice(-34), ...nextBatch]);
-
-      const ids = nextBatch.map((s) => s.id);
-      window.setTimeout(() => {
-        setSparks((prev) => prev.filter((item) => !ids.includes(item.id)));
-      }, 740);
     };
 
     window.addEventListener("pointermove", handleMove, { passive: true });
-    return () => window.removeEventListener("pointermove", handleMove);
-  }, [config.enabled, config.sparks]);
+
+    const render = (now: number) => {
+      glowX += (targetGlowX - glowX) * 0.14;
+      glowY += (targetGlowY - glowY) * 0.14;
+
+      if (glowRef.current) {
+        glowRef.current.style.transform = `translate3d(${glowX - 160}px, ${glowY - 160}px, 0)`;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = particles.length - 1; i >= 0; i -= 1) {
+        const p = particles[i];
+        p.life += 1;
+
+        if (p.life >= p.maxLife) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        const progress = p.life / p.maxLife;
+        const fadeIn = Math.min(progress / 0.18, 1);
+        const fadeOut = Math.pow(1 - progress, 1.65);
+        const twinkle = 0.78 + 0.22 * Math.sin(now * 0.006 + p.twinklePhase);
+        const alpha = fadeIn * fadeOut * twinkle * 0.78;
+
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.shadowColor = p.glow;
+        ctx.shadowBlur = p.isDot ? 4 : 9;
+        ctx.fillStyle = p.color;
+
+        if (p.isDot) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const scale = 0.65 + 0.45 * Math.sin(progress * Math.PI);
+          drawFourPointStar(ctx, p.x, p.y, p.size * scale, 0.22);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      rafId = window.requestAnimationFrame(render);
+    };
+
+    rafId = window.requestAnimationFrame(render);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", handleMove);
+    };
+  }, [config.enabled]);
 
   if (!config.enabled) return null;
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 overflow-hidden">
       <div
-        className="h-64 w-64 rounded-full opacity-40 blur-3xl transition-transform duration-75"
+        ref={glowRef}
+        className="h-80 w-80 rounded-full opacity-35 blur-3xl will-change-transform"
         style={{
-          transform: `translate3d(${pos.x - 128}px, ${pos.y - 128}px, 0)`,
+          transform: "translate3d(-300px, -300px, 0)",
           background:
-            "radial-gradient(circle, rgba(168,85,247,0.52) 0%, rgba(56,189,248,0.34) 45%, rgba(52,211,153,0.14) 65%, transparent 76%)",
+            "radial-gradient(circle, rgba(99,102,241,0.22) 0%, rgba(56,189,248,0.12) 45%, transparent 72%)",
         }}
       />
-
-      {sparks.map((spark) => {
-        const style = {
-          left: spark.x,
-          top: spark.y,
-          "--size": `${spark.size}px`,
-          "--dx": `${spark.dx}px`,
-          "--spark-color": spark.color,
-          "--spark-glow": spark.glow,
-        } as CSSProperties;
-
-        return <span key={spark.id} className="aurora-spark" style={style} />;
-      })}
+      <canvas ref={canvasRef} className="fixed inset-0 h-full w-full" />
     </div>
   );
 }
