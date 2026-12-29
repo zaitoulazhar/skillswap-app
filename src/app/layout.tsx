@@ -9,7 +9,7 @@ import { TopNavbar } from "@/components/TopNavbar";
 export const metadata: Metadata = {
   title: "SkillSwap AI — Learn. Share. Grow Together.",
   description:
-    "Obsidian Aurora peer-to-peer skill exchange platform with live profiles, swaps, and direct messaging.",
+    "Peer-to-peer skill exchange platform with live profiles, swaps, and direct messaging.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -19,7 +19,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <LaunchGate />
         <AuroraCursor />
         <div className="flex min-h-dvh">
-          <div className="hidden md:block">
+          <div className="hidden md:sticky md:top-0 md:block md:h-dvh">
             <Sidebar />
           </div>
           <div className="flex min-w-0 flex-1 flex-col">

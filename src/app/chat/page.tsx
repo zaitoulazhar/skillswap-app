@@ -27,12 +27,18 @@ function formatNow() {
 
 function readDisplayName(): string {
   try {
-    for (const key of ["skillswap_profile", "skillswap_profile_v1"]) {
+    for (const key of ["skillswap_profile_v1", "skillswap_profile"]) {
       const raw = window.localStorage.getItem(key);
       if (!raw) continue;
       const parsed = JSON.parse(raw) as Record<string, unknown>;
-      if (typeof parsed.displayName === "string" && parsed.displayName.trim()) {
-        return parsed.displayName.trim();
+      const candidate =
+        typeof parsed.name === "string"
+          ? parsed.name
+          : typeof parsed.displayName === "string"
+            ? parsed.displayName
+            : "";
+      if (candidate.trim()) {
+        return candidate.trim();
       }
     }
   } catch {
@@ -60,7 +66,9 @@ export default function ChatBoardPage() {
   const recordSecondsRef = useRef(0);
 
   useEffect(() => {
-    setAuthorName(readDisplayName());
+    const syncName = () => setAuthorName(readDisplayName());
+    syncName();
+
     try {
       window.localStorage.setItem(UNREAD_KEY, "0");
       window.dispatchEvent(new Event("skillswap:chat-unread-updated"));
@@ -71,15 +79,34 @@ export default function ChatBoardPage() {
     } catch {
       // Ignore invalid JSON
     }
+
+    window.addEventListener("skillswap:profile-updated", syncName);
+    window.addEventListener("storage", syncName);
+    return () => {
+      window.removeEventListener("skillswap:profile-updated", syncName);
+      window.removeEventListener("storage", syncName);
+    };
   }, []);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(messages));
+      const serializable = messages.map(({ audioUrl: _blob, ...rest }) => rest);
+      window.localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(serializable));
     } catch {
       // Ignore storage write errors
     }
   }, [messages]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpenId(null);
+        setEditingId(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -253,7 +280,7 @@ export default function ChatBoardPage() {
   };
 
   return (
-    <div className="relative mx-auto flex h-[calc(100dvh-7rem)] max-w-4xl flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
+    <div className="relative mx-auto flex h-[calc(100dvh-10.5rem)] min-h-[460px] max-w-4xl flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] md:h-[calc(100dvh-7rem)]">
       <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
         <div>
           <h1 className="text-lg font-bold text-[var(--text-main)]">Chat Board</h1>
@@ -352,7 +379,7 @@ export default function ChatBoardPage() {
                         <button
                           type="button"
                           onClick={() => saveEdit(m.id)}
-                          className="btn-aurora-primary rounded-lg bg-gradient-to-r from-purple-500 to-sky-400 px-2.5 py-1 text-[11px] font-bold text-slate-950"
+                          className="btn-aurora-primary rounded-lg px-2.5 py-1 text-[11px] font-bold"
                         >
                           Save
                         </button>
@@ -362,7 +389,7 @@ export default function ChatBoardPage() {
                     <div
                       className={`min-w-52 rounded-2xl px-4 py-2.5 text-sm ${
                         isMe
-                          ? "bg-gradient-to-r from-purple-500 to-sky-400 text-slate-950 font-medium"
+                          ? "btn-aurora-primary font-medium"
                           : "border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-main)]"
                       }`}
                     >
@@ -396,7 +423,7 @@ export default function ChatBoardPage() {
           type="button"
           aria-label="Scroll to latest message"
           onClick={() => scrollToBottom("smooth")}
-          className="absolute bottom-24 right-6 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-purple-400/50 bg-[var(--bg-card)] text-sm font-bold text-purple-200 shadow-lg transition hover:bg-purple-500 hover:text-slate-950"
+          className="absolute bottom-24 right-6 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-purple-400/50 bg-[var(--bg-card)] text-sm font-bold text-purple-300 shadow-lg transition hover:bg-purple-500 hover:text-slate-950"
         >
           ↓
         </button>
@@ -423,15 +450,15 @@ export default function ChatBoardPage() {
           aria-label={recording ? "Stop and send voice note" : "Record voice note"}
           className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
             recording
-              ? "border-rose-500/50 bg-rose-500/20 text-rose-200"
-              : "border-[var(--border-subtle)] bg-[var(--bg-main)] text-purple-200 hover:border-purple-400"
+              ? "border-rose-500/50 bg-rose-500/20 text-rose-300"
+              : "border-[var(--border-subtle)] bg-[var(--bg-main)] text-purple-300 hover:border-purple-400"
           }`}
         >
           {recording ? `■ ${recordSeconds}s` : "🎤"}
         </button>
         <button
           type="submit"
-          className="btn-aurora-primary rounded-xl bg-gradient-to-r from-purple-500 to-sky-400 px-5 py-2.5 text-xs font-bold text-slate-950 transition hover:brightness-105"
+          className="btn-aurora-primary rounded-xl px-5 py-2.5 text-xs font-bold transition hover:brightness-105"
         >
           Send
         </button>

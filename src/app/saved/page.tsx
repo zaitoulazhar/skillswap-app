@@ -10,20 +10,43 @@ type SavedEntry = {
 
 const SAVED_KEY = "skillswap_saved_v1";
 
+function readSavedEntries(): SavedEntry[] {
+  try {
+    const raw = window.localStorage.getItem(SAVED_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (item): item is Record<string, unknown> =>
+          Boolean(item && typeof item === "object")
+      )
+      .map((item, idx) => ({
+        id: typeof item.id === "string" && item.id ? item.id : `saved-${idx}`,
+        label: typeof item.label === "string" ? item.label : "Saved Item",
+        tag:
+          typeof item.tag === "string" && item.tag.trim() ? item.tag : "Match",
+      }));
+  } catch {
+    return [];
+  }
+}
+
 export default function SavedPage() {
   const [entries, setEntries] = useState<SavedEntry[]>([]);
   const [label, setLabel] = useState("");
   const [tag, setTag] = useState("");
+  const [errorNote, setErrorNote] = useState("");
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(SAVED_KEY);
-      if (raw) {
-        setEntries(JSON.parse(raw) as SavedEntry[]);
-      }
-    } catch {
-      // Ignore storage read errors
-    }
+    const sync = () => setEntries(readSavedEntries());
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener("skillswap:saved-updated", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("skillswap:saved-updated", sync);
+    };
   }, []);
 
   const persist = (next: SavedEntry[]) => {
@@ -39,7 +62,10 @@ export default function SavedPage() {
   const handleAdd = (e: FormEvent) => {
     e.preventDefault();
     const clean = label.trim();
-    if (!clean) return;
+    if (!clean) {
+      setErrorNote("Naam, skill ya note likhna zaroori hai.");
+      return;
+    }
 
     const nextEntry: SavedEntry = {
       id: `saved-${Date.now()}`,
@@ -50,6 +76,7 @@ export default function SavedPage() {
     persist([nextEntry, ...entries]);
     setLabel("");
     setTag("");
+    setErrorNote("");
   };
 
   const handleDelete = (id: string) => {
@@ -69,25 +96,36 @@ export default function SavedPage() {
         <form onSubmit={handleAdd} className="mt-5 flex flex-col gap-3 sm:flex-row">
           <input
             type="text"
+            maxLength={90}
             value={label}
-            onChange={(e) => setLabel(e.target.value)}
+            onChange={(e) => {
+              setLabel(e.target.value);
+              if (errorNote) setErrorNote("");
+            }}
             placeholder="Naam, skill ya note add karein..."
-            className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)]"
+            className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-purple-400 focus:outline-none"
           />
           <input
             type="text"
+            maxLength={32}
             value={tag}
             onChange={(e) => setTag(e.target.value)}
             placeholder="Tag (e.g. Figma)"
-            className="sm:w-44 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)]"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-purple-400 focus:outline-none sm:w-44"
           />
           <button
             type="submit"
-            className="btn-aurora-primary rounded-xl bg-gradient-to-r from-purple-500 to-sky-400 px-5 py-2.5 text-xs font-bold text-slate-950 transition hover:brightness-105"
+            className="btn-aurora-primary rounded-xl px-5 py-2.5 text-xs font-bold transition hover:brightness-105"
           >
             Add
           </button>
         </form>
+
+        {errorNote && (
+          <p className="mt-2.5 text-xs font-semibold text-rose-400">
+            {errorNote}
+          </p>
+        )}
       </section>
 
       {entries.length === 0 ? (
@@ -105,14 +143,14 @@ export default function SavedPage() {
                 <p className="truncate text-sm font-bold text-[var(--text-main)]">
                   {entry.label}
                 </p>
-                <span className="mt-1 inline-block rounded-md border border-sky-400/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
+                <span className="mt-1 inline-block rounded-md border border-sky-400/35 bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-400">
                   {entry.tag}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => handleDelete(entry.id)}
-                className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
+                className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20"
               >
                 Delete
               </button>

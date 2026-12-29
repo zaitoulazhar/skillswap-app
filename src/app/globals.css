@@ -38,7 +38,12 @@ body {
 .aurora-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 14px 40px -20px rgba(15, 23, 42, 0.65);
+  box-shadow: 0 14px 40px -22px rgba(2, 6, 23, 0.72);
+}
+
+html[data-theme="light"] .aurora-card,
+.light .aurora-card {
+  box-shadow: 0 12px 30px -20px rgba(15, 23, 42, 0.18);
 }
 
 .btn-aurora-primary {
@@ -46,88 +51,14 @@ body {
   color: #020617 !important;
   border-color: transparent !important;
 }
-@keyframes aurora-spark-fade {
-  0% {
-    opacity: 0.95;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -140%) scale(0.2);
-  }
-}
 
-.aurora-spark {
-  animation: aurora-spark-fade 520ms ease-out forwards;
-}
-@keyframes obsidian-glitter-float {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
-  }
-  20% {
-    opacity: 1;
-    transform: translate(calc(-50% + var(--dx, 0px) * 0.25), calc(-50% - 8px)) scale(1.15) rotate(45deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - 34px)) scale(0.05) rotate(165deg);
-  }
-}
-
-.aurora-spark {
-  position: fixed;
-  width: var(--size, 8px);
-  height: var(--size, 8px);
-  border-radius: 9999px;
-  pointer-events: none;
-  background: var(--spark-color, radial-gradient(circle, #ffffff 0%, #38bdf8 55%, #a855f7 100%));
-  box-shadow:
-    0 0 8px var(--spark-glow, rgba(56, 189, 248, 0.95)),
-    0 0 18px rgba(168, 85, 247, 0.55);
-  animation: obsidian-glitter-float 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
-}
-
-@keyframes obsidian-star-glitter {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.25) rotate(0deg);
-  }
-  22% {
-    opacity: 1;
-    transform: translate(calc(-50% + var(--dx, 0px) * 0.25), calc(-50% - 10px)) scale(1.2) rotate(55deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - 38px)) scale(0.05) rotate(190deg);
-  }
-}
-@keyframes obsidian-star-glitter {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.25) rotate(0deg);
-  }
-  22% {
-    opacity: 1;
-    transform: translate(calc(-50% + var(--dx, 0px) * 0.25), calc(-50% - 10px)) scale(1.2) rotate(55deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - 38px)) scale(0.05) rotate(190deg);
-  }
-}
-@keyframes obsidian-star-glitter {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.25) rotate(0deg);
-  }
-  22% {
-    opacity: 1;
-    transform: translate(calc(-50% + var(--dx, 0px) * 0.25), calc(-50% - 10px)) scale(1.2) rotate(55deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - 38px)) scale(0.05) rotate(190deg);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

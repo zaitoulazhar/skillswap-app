@@ -14,6 +14,7 @@ type ProfilePayload = {
 };
 
 const PROFILE_KEY = "skillswap_profile_v1";
+const MAX_AVATAR_BYTES = 1.5 * 1024 * 1024; // 1.5 MB safe limit for localStorage
 
 const SKILL_OPTIONS = [
   "Next.js & React",
@@ -58,15 +59,30 @@ function readStoredProfile(): ProfilePayload {
 
 export default function ProfilePage() {
   const [form, setForm] = useState<ProfilePayload>(DEFAULT_PROFILE);
-  const [savedToast, setSavedToast] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<{
+    text: string;
+    isError?: boolean;
+  } | null>(null);
 
   useEffect(() => {
     setForm(readStoredProfile());
   }, []);
 
+  const showStatus = (text: string, isError = false) => {
+    setStatusMsg({ text, isError });
+    window.setTimeout(() => setStatusMsg(null), 2600);
+  };
+
   const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (file.size > MAX_AVATAR_BYTES) {
+      showStatus("Image 1.5MB se chhoti select karein.", true);
+      e.target.value = "";
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
@@ -96,12 +112,10 @@ export default function ProfilePage() {
     try {
       window.localStorage.setItem(PROFILE_KEY, JSON.stringify(payload));
       window.dispatchEvent(new Event("skillswap:profile-updated"));
+      showStatus("Profile saved aur sidebar update ho gaya.");
     } catch {
-      // Ignore storage write errors
+      showStatus("Storage full ho gayi hai — chhoti DP try karein.", true);
     }
-
-    setSavedToast(true);
-    window.setTimeout(() => setSavedToast(false), 2200);
   };
 
   const initials =
@@ -128,22 +142,36 @@ export default function ProfilePage() {
             )}
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <h1 className="text-2xl font-extrabold text-[var(--text-main)]">
               Profile Settings
             </h1>
             <p className="text-xs text-[var(--text-muted)]">
               Apna DP, bio, aur offering/seeking skills update karein — sidebar turant sync hoga.
             </p>
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-main)] transition hover:border-purple-400/50">
-              <span>Upload DP</span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleAvatarChange}
-                className="hidden"
-              />
-            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-main)] transition hover:border-purple-400/50">
+                <span>Upload DP</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarChange}
+                  className="hidden"
+                />
+              </label>
+
+              {form.avatarUrl && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setForm((prev) => ({ ...prev, avatarUrl: "" }))
+                  }
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--text-muted)] transition hover:text-rose-300"
+                >
+                  Remove DP
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -196,7 +224,11 @@ export default function ProfilePage() {
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm text-[var(--text-main)] focus:border-purple-400 focus:outline-none"
               >
                 {SKILL_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
+                  <option
+                    key={opt}
+                    value={opt}
+                    className="bg-[var(--bg-card)] text-[var(--text-main)]"
+                  >
                     {opt}
                   </option>
                 ))}
@@ -233,7 +265,11 @@ export default function ProfilePage() {
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm text-[var(--text-main)] focus:border-purple-400 focus:outline-none"
               >
                 {SKILL_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
+                  <option
+                    key={opt}
+                    value={opt}
+                    className="bg-[var(--bg-card)] text-[var(--text-main)]"
+                  >
                     {opt}
                   </option>
                 ))}
@@ -257,12 +293,16 @@ export default function ProfilePage() {
           </div>
 
           <div className="flex items-center justify-between gap-3 pt-2">
-            <span className="text-xs font-semibold text-emerald-300">
-              {savedToast ? "Profile saved aur sidebar update ho gaya." : ""}
+            <span
+              className={`text-xs font-semibold ${
+                statusMsg?.isError ? "text-rose-400" : "text-emerald-400"
+              }`}
+            >
+              {statusMsg?.text ?? ""}
             </span>
             <button
               type="submit"
-              className="btn-aurora-primary rounded-xl bg-gradient-to-r from-purple-500 to-sky-400 px-6 py-2.5 text-xs font-bold text-slate-950 transition hover:brightness-105"
+              className="btn-aurora-primary rounded-xl px-6 py-2.5 text-xs font-bold transition hover:brightness-105"
             >
               Save Profile
             </button>

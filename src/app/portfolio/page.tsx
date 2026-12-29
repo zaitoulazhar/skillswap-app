@@ -11,21 +11,55 @@ type PortfolioItem = {
 
 const PORTFOLIO_KEY = "skillswap_portfolio_v1";
 
+function normalizeSafeUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.toString();
+    }
+    return "";
+  } catch {
+    return "";
+  }
+}
+
+function readPortfolio(): PortfolioItem[] {
+  try {
+    const raw = window.localStorage.getItem(PORTFOLIO_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((entry): entry is Record<string, unknown> => Boolean(entry && typeof entry === "object"))
+      .map((entry, idx) => ({
+        id: typeof entry.id === "string" && entry.id ? entry.id : `pf-${idx}`,
+        title: typeof entry.title === "string" ? entry.title : "Untitled Project",
+        skill: typeof entry.skill === "string" && entry.skill.trim() ? entry.skill : "SkillSwap",
+        url: typeof entry.url === "string" ? normalizeSafeUrl(entry.url) : "",
+      }));
+  } catch {
+    return [];
+  }
+}
+
 export default function PortfolioPage() {
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [title, setTitle] = useState("");
   const [skill, setSkill] = useState("");
   const [url, setUrl] = useState("");
+  const [errorNote, setErrorNote] = useState("");
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(PORTFOLIO_KEY);
-      if (raw) {
-        setItems(JSON.parse(raw) as PortfolioItem[]);
-      }
-    } catch {
-      // Ignore storage read errors
-    }
+    const sync = () => setItems(readPortfolio());
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener("skillswap:portfolio-updated", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("skillswap:portfolio-updated", sync);
+    };
   }, []);
 
   const persist = (next: PortfolioItem[]) => {
@@ -41,19 +75,29 @@ export default function PortfolioPage() {
   const handleAdd = (e: FormEvent) => {
     e.preventDefault();
     const cleanTitle = title.trim();
-    if (!cleanTitle) return;
+    if (!cleanTitle) {
+      setErrorNote("Project title likhna zaroori hai.");
+      return;
+    }
+
+    const safeUrl = normalizeSafeUrl(url);
+    if (url.trim() && !safeUrl) {
+      setErrorNote("Sirf valid http:// ya https:// link dein.");
+      return;
+    }
 
     const nextItem: PortfolioItem = {
       id: `pf-${Date.now()}`,
       title: cleanTitle,
       skill: skill.trim() || "SkillSwap",
-      url: url.trim() || "#",
+      url: safeUrl,
     };
 
     persist([nextItem, ...items]);
     setTitle("");
     setSkill("");
     setUrl("");
+    setErrorNote("");
   };
 
   const handleRemove = (id: string) => {
@@ -73,32 +117,47 @@ export default function PortfolioPage() {
         <form onSubmit={handleAdd} className="mt-5 grid gap-3 sm:grid-cols-4">
           <input
             type="text"
+            maxLength={80}
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (errorNote) setErrorNote("");
+            }}
             placeholder="Project title..."
-            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)]"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-purple-400 focus:outline-none"
           />
           <input
             type="text"
+            maxLength={40}
             value={skill}
             onChange={(e) => setSkill(e.target.value)}
             placeholder="Skill (e.g. Next.js)"
-            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)]"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-purple-400 focus:outline-none"
           />
           <input
             type="url"
+            maxLength={300}
             value={url}
-            onChange={(e) => setUrl(e.target.value)}
+            onChange={(e) => {
+              setUrl(e.target.value);
+              if (errorNote) setErrorNote("");
+            }}
             placeholder="https://..."
-            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)]"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-purple-400 focus:outline-none"
           />
           <button
             type="submit"
-            className="btn-aurora-primary rounded-xl bg-gradient-to-r from-purple-500 to-sky-400 px-5 py-2.5 text-xs font-bold text-slate-950 transition hover:brightness-105"
+            className="btn-aurora-primary rounded-xl px-5 py-2.5 text-xs font-bold transition hover:brightness-105"
           >
             Add
           </button>
         </form>
+
+        {errorNote && (
+          <p className="mt-2.5 text-xs font-semibold text-rose-400">
+            {errorNote}
+          </p>
+        )}
       </section>
 
       {items.length === 0 ? (
@@ -116,15 +175,15 @@ export default function PortfolioPage() {
                 <h2 className="truncate text-sm font-bold text-[var(--text-main)]">
                   {item.title}
                 </h2>
-                <span className="inline-block rounded-md border border-purple-400/35 bg-purple-500/15 px-2 py-0.5 text-[10px] font-semibold text-purple-200">
+                <span className="inline-block rounded-md border border-purple-400/40 bg-purple-500/15 px-2 py-0.5 text-[10px] font-semibold text-purple-300">
                   {item.skill}
                 </span>
-                {item.url !== "#" && (
+                {item.url && (
                   <a
                     href={item.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="block truncate pt-1 text-xs text-sky-300 hover:underline"
+                    className="block truncate pt-1 text-xs text-sky-400 hover:underline"
                   >
                     {item.url}
                   </a>
@@ -133,7 +192,7 @@ export default function PortfolioPage() {
               <button
                 type="button"
                 onClick={() => handleRemove(item.id)}
-                className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
+                className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20"
               >
                 Remove
               </button>
