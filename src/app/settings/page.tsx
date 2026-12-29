@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 
 type SettingsState = {
   showOnlineStatus: boolean;
-  compactCards: boolean;
 };
 
 type CursorState = {
@@ -17,7 +16,6 @@ const CURSOR_KEY = "skillswap_cursor_v1";
 
 const DEFAULT_SETTINGS: SettingsState = {
   showOnlineStatus: true,
-  compactCards: false,
 };
 
 const DEFAULT_CURSOR: CursorState = {
@@ -32,7 +30,6 @@ function readSettings(): SettingsState {
     const parsed = JSON.parse(raw) as Partial<SettingsState>;
     return {
       showOnlineStatus: parsed.showOnlineStatus ?? true,
-      compactCards: parsed.compactCards ?? false,
     };
   } catch {
     return DEFAULT_SETTINGS;
@@ -93,7 +90,7 @@ export default function SettingsPage() {
             Settings
           </h1>
           <p className="mt-1 text-xs text-[var(--text-muted)]">
-            Online presence, aurora cursor glow, aur card density ko yahin se control karein.
+            Online presence aur aurora cursor glow ko yahin se control karein.
           </p>
         </div>
 
@@ -136,28 +133,6 @@ export default function SettingsPage() {
                 updateCursor({
                   ...cursor,
                   enabled: e.target.checked,
-                })
-              }
-              className="h-5 w-5 accent-purple-500"
-            />
-          </label>
-
-          <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
-            <div>
-              <p className="text-sm font-bold text-[var(--text-main)]">
-                Compact Cards
-              </p>
-              <p className="text-xs text-[var(--text-muted)]">
-                Explore aur swap cards ki spacing ko thoda tight karein.
-              </p>
-            </div>
-            <input
-              type="checkbox"
-              checked={settings.compactCards}
-              onChange={(e) =>
-                updateSettings({
-                  ...settings,
-                  compactCards: e.target.checked,
                 })
               }
               className="h-5 w-5 accent-purple-500"

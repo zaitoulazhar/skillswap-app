@@ -93,12 +93,13 @@ export function Sidebar() {
     };
   }, []);
 
-  const initials = profile.name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || "")
-    .join("") || "SP";
+  const initials =
+    profile.name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || "")
+      .join("") || "SP";
 
   return (
     <aside className="flex h-full w-64 shrink-0 flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-card)]/95 p-4 backdrop-blur-xl">
@@ -111,9 +112,6 @@ export function Sidebar() {
           <div className="min-w-0">
             <p className="truncate text-sm font-extrabold tracking-tight text-[var(--text-main)]">
               SkillSwap AI
-            </p>
-            <p className="truncate text-[10px] text-[var(--text-muted)]">
-              Obsidian Aurora
             </p>
           </div>
         </Link>
