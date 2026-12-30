@@ -107,12 +107,19 @@ export default function PortfolioPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <section className="aurora-card rounded-3xl p-6 md:p-8">
-        <h1 className="text-2xl font-extrabold text-[var(--text-main)]">
-          Portfolio
-        </h1>
-        <p className="mt-1 text-sm text-[var(--text-muted)]">
-          Apne projects aur proof-of-work add karein taake swap matches ko trust mile.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-extrabold text-[var(--text-main)]">
+              Portfolio
+            </h1>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
+              Apne projects aur proof-of-work add karein taake swap matches ko trust mile.
+            </p>
+          </div>
+          <span className="rounded-full border border-purple-400/40 bg-purple-500/15 px-3.5 py-1.5 text-xs font-semibold text-purple-300">
+            Created by Zaitoul Azhar
+          </span>
+        </div>
 
         <form onSubmit={handleAdd} className="mt-5 grid gap-3 sm:grid-cols-4">
           <input
@@ -200,6 +207,10 @@ export default function PortfolioPage() {
           ))}
         </div>
       )}
+
+      <footer className="pt-2 text-center text-xs text-[var(--text-muted)]">
+        SkillSwap AI · Built by <span className="font-semibold text-[var(--text-main)]">Zaitoul Azhar</span>
+      </footer>
     </div>
   );
 }

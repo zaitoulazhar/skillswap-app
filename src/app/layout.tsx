@@ -10,7 +10,9 @@ import { TopNavbar } from "@/components/TopNavbar";
 export const metadata: Metadata = {
   title: "SkillSwap AI — Learn. Share. Grow Together.",
   description:
-    "Peer-to-peer skill exchange platform with live profiles, swaps, direct messaging, and OpenRouter AI assistance.",
+    "Peer-to-peer skill exchange platform with live profiles, swaps, direct messaging, and OpenRouter AI assistance. Built by Zaitoul Azhar.",
+  authors: [{ name: "Zaitoul Azhar" }],
+  creator: "Zaitoul Azhar",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -26,6 +28,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="flex min-w-0 flex-1 flex-col">
             <TopNavbar />
             <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+            <footer className="border-t border-[var(--border-subtle)] px-4 py-4 text-center text-xs text-[var(--text-muted)] sm:px-6 lg:px-8">
+              SkillSwap AI · Built by{" "}
+              <span className="font-semibold text-[var(--text-main)]">
+                Zaitoul Azhar
+              </span>
+            </footer>
           </div>
         </div>
         <AiAssistantWidget />
