@@ -207,10 +207,6 @@ export default function PortfolioPage() {
           ))}
         </div>
       )}
-
-      <footer className="pt-2 text-center text-xs text-[var(--text-muted)]">
-        SkillSwap AI · Built by <span className="font-semibold text-[var(--text-main)]">Zaitoul Azhar</span>
-      </footer>
     </div>
   );
 }
