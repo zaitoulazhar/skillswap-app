@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { supabase } from "@/lib/supabase";
 import { VoiceMessageBubble } from "@/components/VoiceMessageBubble";
 
 type BoardMessage = {
@@ -14,12 +15,30 @@ type BoardMessage = {
   durationSec?: number;
 };
 
+type DbMessage = {
+  id: string;
+  room: string;
+  sender: string;
+  body: string;
+  created_at: string;
+};
+
 const BOARD_STORAGE_KEY = "skillswap_chat_board_v1";
 const DM_PREFIX = "skillswap_dm_v1_";
 const UNREAD_KEY = "skillswap_unread_chat_v1";
 
 function formatNow() {
   return new Date().toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function formatIsoTime(iso?: string) {
+  if (!iso) return formatNow();
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return formatNow();
+  return d.toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
   });
@@ -47,6 +66,21 @@ function readDisplayName(): string {
   return "You";
 }
 
+function mapDbRowToBoardMessage(
+  row: DbMessage,
+  currentAuthor: string
+): BoardMessage {
+  const isMe =
+    row.sender.trim().toLowerCase() === currentAuthor.trim().toLowerCase();
+  return {
+    id: row.id,
+    sender: isMe ? "me" : "peer",
+    author: row.sender,
+    text: row.body,
+    time: formatIsoTime(row.created_at),
+  };
+}
+
 export default function ChatBoardPage() {
   const [messages, setMessages] = useState<BoardMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -57,6 +91,9 @@ export default function ChatBoardPage() {
   const [showScrollDown, setShowScrollDown] = useState(false);
   const [recording, setRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
+  const [dbStatus, setDbStatus] = useState<"connecting" | "live" | "offline">(
+    "connecting"
+  );
 
   const listRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -64,9 +101,14 @@ export default function ChatBoardPage() {
   const chunksRef = useRef<Blob[]>([]);
   const recordTimerRef = useRef<number | null>(null);
   const recordSecondsRef = useRef(0);
+  const authorRef = useRef("You");
 
   useEffect(() => {
-    const syncName = () => setAuthorName(readDisplayName());
+    const syncName = () => {
+      const name = readDisplayName();
+      authorRef.current = name;
+      setAuthorName(name);
+    };
     syncName();
 
     try {
@@ -80,9 +122,63 @@ export default function ChatBoardPage() {
       // Ignore invalid JSON
     }
 
+    let cancelled = false;
+
+    const loadFromBackend = async () => {
+      try {
+        const res = await fetch("/api/messages", { cache: "no-store" });
+        if (!res.ok) throw new Error("Failed to load messages");
+        const data = (await res.json()) as { messages?: DbMessage[] };
+        if (cancelled) return;
+
+        if (Array.isArray(data.messages)) {
+          setMessages(
+            data.messages.map((row) =>
+              mapDbRowToBoardMessage(row, authorRef.current)
+            )
+          );
+        }
+        setDbStatus("live");
+      } catch {
+        if (!cancelled) setDbStatus("offline");
+      }
+    };
+
+    void loadFromBackend();
+
+    const channel = supabase
+      .channel("board-live")
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: "room=eq.board",
+        },
+        (payload) => {
+          const row = payload.new as DbMessage;
+          if (!row?.id) return;
+          setMessages((prev) => {
+            if (prev.some((m) => m.id === row.id)) return prev;
+            return [...prev, mapDbRowToBoardMessage(row, authorRef.current)];
+          });
+          requestAnimationFrame(() =>
+            endRef.current?.scrollIntoView({ behavior: "smooth" })
+          );
+        }
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          setDbStatus("live");
+        }
+      });
+
     window.addEventListener("skillswap:profile-updated", syncName);
     window.addEventListener("storage", syncName);
     return () => {
+      cancelled = true;
+      void supabase.removeChannel(channel);
       window.removeEventListener("skillswap:profile-updated", syncName);
       window.removeEventListener("storage", syncName);
     };
@@ -129,13 +225,41 @@ export default function ChatBoardPage() {
     setShowScrollDown(distanceFromBottom > 120);
   };
 
+  const pushToBackend = async (text: string, tempId: string) => {
+    try {
+      const res = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sender: authorName,
+          message: text,
+        }),
+      });
+      if (!res.ok) return;
+      const data = (await res.json()) as { message?: DbMessage };
+      if (!data.message?.id) return;
+
+      const saved = mapDbRowToBoardMessage(data.message, authorName);
+      setMessages((prev) => {
+        const withoutDuplicate = prev.filter(
+          (m) => m.id !== data.message!.id && m.id !== tempId
+        );
+        return [...withoutDuplicate, saved];
+      });
+      setDbStatus("live");
+    } catch {
+      setDbStatus("offline");
+    }
+  };
+
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     const clean = draft.trim();
     if (!clean) return;
 
+    const tempId = `temp-${Date.now()}`;
     const item: BoardMessage = {
-      id: `${Date.now()}`,
+      id: tempId,
       sender: "me",
       author: authorName,
       text: clean,
@@ -145,12 +269,14 @@ export default function ChatBoardPage() {
     setMessages((prev) => [...prev, item]);
     setDraft("");
     requestAnimationFrame(() => scrollToBottom("smooth"));
+    void pushToBackend(clean, tempId);
   };
 
   const appendVoiceMessage = (audioUrl?: string, durationSec = 4) => {
     const spoken = draft.trim() || "Voice note bheja gaya hai.";
+    const tempId = `temp-voice-${Date.now()}`;
     const item: BoardMessage = {
-      id: `${Date.now()}`,
+      id: tempId,
       sender: "me",
       author: authorName,
       text: spoken,
@@ -162,6 +288,7 @@ export default function ChatBoardPage() {
     setMessages((prev) => [...prev, item]);
     setDraft("");
     requestAnimationFrame(() => scrollToBottom("smooth"));
+    void pushToBackend(`🎤 ${spoken}`, tempId);
   };
 
   const stopRecordingTimer = () => {
@@ -239,7 +366,7 @@ export default function ChatBoardPage() {
     setMenuOpenId(null);
   };
 
-  const saveEdit = (id: string) => {
+  const saveEdit = async (id: string) => {
     const clean = editDraft.trim();
     if (!clean) return;
     setMessages((prev) =>
@@ -247,18 +374,26 @@ export default function ChatBoardPage() {
     );
     setEditingId(null);
     setEditDraft("");
+
+    if (!id.startsWith("temp-")) {
+      await supabase.from("messages").update({ body: clean }).eq("id", id);
+    }
   };
 
-  const deleteMessage = (id: string) => {
+  const deleteMessage = async (id: string) => {
     setMessages((prev) => prev.filter((m) => m.id !== id));
     setMenuOpenId(null);
     if (editingId === id) {
       setEditingId(null);
       setEditDraft("");
     }
+
+    if (!id.startsWith("temp-")) {
+      await supabase.from("messages").delete().eq("id", id);
+    }
   };
 
-  const handleClearAllChats = () => {
+  const handleClearAllChats = async () => {
     setMessages([]);
     setMenuOpenId(null);
     setEditingId(null);
@@ -277,13 +412,34 @@ export default function ChatBoardPage() {
     } catch {
       // Ignore storage errors
     }
+
+    await supabase.from("messages").delete().eq("room", "board");
   };
 
   return (
     <div className="relative mx-auto flex h-[calc(100dvh-10.5rem)] min-h-[460px] max-w-4xl flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] md:h-[calc(100dvh-7rem)]">
       <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
         <div>
-          <h1 className="text-lg font-bold text-[var(--text-main)]">Chat Board</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg font-bold text-[var(--text-main)]">
+              Chat Board
+            </h1>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                dbStatus === "live"
+                  ? "bg-emerald-500/15 text-emerald-300"
+                  : dbStatus === "connecting"
+                    ? "bg-amber-500/15 text-amber-300"
+                    : "bg-rose-500/15 text-rose-300"
+              }`}
+            >
+              {dbStatus === "live"
+                ? "● Supabase Live"
+                : dbStatus === "connecting"
+                  ? "Connecting..."
+                  : "Local Fallback"}
+            </span>
+          </div>
           <p className="text-xs text-[var(--text-muted)]">
             Yahan message type karein, voice note bhejein ya chat manage karein.
           </p>

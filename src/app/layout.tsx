@@ -1,3 +1,4 @@
+import { AiAssistantWidget } from "@/components/AiAssistantWidget";
 import { AuroraCursor } from "@/components/AuroraCursor";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -9,7 +10,7 @@ import { TopNavbar } from "@/components/TopNavbar";
 export const metadata: Metadata = {
   title: "SkillSwap AI — Learn. Share. Grow Together.",
   description:
-    "Peer-to-peer skill exchange platform with live profiles, swaps, and direct messaging.",
+    "Peer-to-peer skill exchange platform with live profiles, swaps, direct messaging, and OpenRouter AI assistance.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
           </div>
         </div>
+        <AiAssistantWidget />
       </body>
     </html>
   );
