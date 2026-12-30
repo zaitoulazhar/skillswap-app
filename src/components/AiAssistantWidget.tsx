@@ -110,9 +110,6 @@ export function AiAssistantWidget() {
               <p className="text-xs font-extrabold text-[var(--text-main)]">
                 SkillSwap AI Chatbot
               </p>
-              <p className="text-[10px] text-emerald-400">
-                Powered by OpenRouter • Online
-              </p>
             </div>
             <button
               type="button"

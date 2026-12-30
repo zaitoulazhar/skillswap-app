@@ -91,9 +91,6 @@ export default function ChatBoardPage() {
   const [showScrollDown, setShowScrollDown] = useState(false);
   const [recording, setRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
-  const [dbStatus, setDbStatus] = useState<"connecting" | "live" | "offline">(
-    "connecting"
-  );
 
   const listRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -138,9 +135,8 @@ export default function ChatBoardPage() {
             )
           );
         }
-        setDbStatus("live");
       } catch {
-        if (!cancelled) setDbStatus("offline");
+        // Ignore network errors; local fallback remains active
       }
     };
 
@@ -168,11 +164,7 @@ export default function ChatBoardPage() {
           );
         }
       )
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          setDbStatus("live");
-        }
-      });
+      .subscribe();
 
     window.addEventListener("skillswap:profile-updated", syncName);
     window.addEventListener("storage", syncName);
@@ -246,9 +238,8 @@ export default function ChatBoardPage() {
         );
         return [...withoutDuplicate, saved];
       });
-      setDbStatus("live");
     } catch {
-      setDbStatus("offline");
+      // Ignore network errors
     }
   };
 
@@ -420,26 +411,9 @@ export default function ChatBoardPage() {
     <div className="relative mx-auto flex h-[calc(100dvh-10.5rem)] min-h-[460px] max-w-4xl flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] md:h-[calc(100dvh-7rem)]">
       <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-lg font-bold text-[var(--text-main)]">
-              Chat Board
-            </h1>
-            <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                dbStatus === "live"
-                  ? "bg-emerald-500/15 text-emerald-300"
-                  : dbStatus === "connecting"
-                    ? "bg-amber-500/15 text-amber-300"
-                    : "bg-rose-500/15 text-rose-300"
-              }`}
-            >
-              {dbStatus === "live"
-                ? "● Supabase Live"
-                : dbStatus === "connecting"
-                  ? "Connecting..."
-                  : "Local Fallback"}
-            </span>
-          </div>
+          <h1 className="text-lg font-bold text-[var(--text-main)]">
+            Chat Board
+          </h1>
           <p className="text-xs text-[var(--text-muted)]">
             Yahan message type karein, voice note bhejein ya chat manage karein.
           </p>
